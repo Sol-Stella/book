@@ -1,0 +1,2553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Storybook Reader" />
+<title>Storybook Reader</title>
+<style>
+:root {
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --text: #1E293B;
+  --muted: #64748B;
+  --border: #E2E8F0;
+  --primary: #2563EB;
+  --primary-soft: #EFF6FF;
+  --primary-border: #BFDBFE;
+  --green: #047857;
+  --green-soft: #ECFDF5;
+  --green-border: #A7F3D0;
+  --amber: #D97706;
+  --amber-soft: #FFFBEB;
+  --amber-border: #FDE68A;
+  --rose: #E11D48;
+  --rose-soft: #FFF1F2;
+  --rose-border: #FECDD3;
+  --radius: 18px;
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+/* Book pastel themes */
+.t-sky { --accent: #2563EB; --accent-dark: #1E40AF; --accent-soft: #EFF6FF; --accent-mid: #DBEAFE; --accent-border: #93C5FD; }
+.t-mint { --accent: #059669; --accent-dark: #065F46; --accent-soft: #ECFDF5; --accent-mid: #D1FAE5; --accent-border: #6EE7B7; }
+.t-peach { --accent: #EA580C; --accent-dark: #9A3412; --accent-soft: #FFF7ED; --accent-mid: #FFEDD5; --accent-border: #FDBA74; }
+.t-lavender { --accent: #7C3AED; --accent-dark: #5B21B6; --accent-soft: #F5F3FF; --accent-mid: #EDE9FE; --accent-border: #C4B5FD; }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.45;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-touch-callout: none;
+}
+button, input, select, textarea { font-family: inherit; }
+button { cursor: pointer; border: none; background: none; touch-action: manipulation; }
+.touch-btn { min-height: 44px; touch-action: manipulation; user-select: none; transition: transform 0.12s ease; }
+.touch-btn:active { transform: scale(0.98); }
+.is-hidden { display: none !important; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Top Navigation Bar */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1.5px solid var(--border);
+  padding: 10px 16px;
+}
+.topbar-inner {
+  max-width: 1020px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.brand-icon {
+  width: 40px; height: 40px; border-radius: 13px;
+  background: linear-gradient(135deg, #2563EB, #059669);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+  flex-shrink: 0;
+}
+.brand-title { font-size: 18px; font-weight: 800; color: #0F172A; line-height: 1.15; }
+.brand-sub { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+
+.nav-pills {
+  display: flex; align-items: center; gap: 5px;
+  background: #F1F5F9; padding: 4px; border-radius: 14px;
+}
+.nav-btn {
+  padding: 8px 14px; border-radius: 10px;
+  font-size: 13.5px; font-weight: 800; color: #475569;
+  display: inline-flex; align-items: center; gap: 5px;
+  transition: all 0.15s ease;
+}
+.nav-btn.active {
+  background: #FFFFFF; color: #0F172A;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.top-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.badge-star-top {
+  padding: 7px 11px; border-radius: 12px;
+  background: #FFFBEB; border: 1.5px solid #FDE68A;
+  font-size: 13px; font-weight: 800; color: #92400E;
+  white-space: nowrap;
+}
+.badge-queue-top {
+  padding: 7px 10px; border-radius: 12px;
+  background: #F1F5F9; border: 1.5px solid #E2E8F0;
+  font-size: 12px; font-weight: 800; color: #475569;
+  white-space: nowrap;
+}
+.badge-queue-top.has-pending { background: #FEF3C7; border-color: #FCD34D; color: #92400E; }
+.parent-btn {
+  padding: 8px 13px; border-radius: 12px;
+  background: #0F172A; color: #FFFFFF;
+  font-size: 13px; font-weight: 800;
+  display: inline-flex; align-items: center; gap: 6px;
+  white-space: nowrap;
+}
+.parent-btn:active { background: #334155; }
+
+/* Main Container */
+.container {
+  max-width: 1020px; margin: 0 auto;
+  padding: 18px 16px 64px 16px;
+}
+
+/* Batch Bar (Daily Why News style 5-book groups) */
+.batch-bar {
+  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px;
+}
+.batch-btn {
+  padding: 9px 15px; border-radius: 14px;
+  font-size: 13.5px; font-weight: 800; white-space: nowrap;
+  background: #FFFFFF; color: #475569; border: 2px solid var(--border);
+}
+.batch-btn.active {
+  background: #2563EB; color: #FFFFFF; border-color: #2563EB;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+}
+
+/* Stats Ribbon */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  margin-bottom: 16px;
+}
+.stat-card {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 16px; padding: 13px 15px;
+  box-shadow: var(--shadow);
+  display: flex; flex-direction: column; justify-content: center;
+}
+.stat-card.clickable { cursor: pointer; border-color: var(--amber-border); background: var(--amber-soft); }
+.stat-label { font-size: 11.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+.stat-val { font-size: 23px; font-weight: 800; color: #0F172A; margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+
+/* Shelf Controls */
+.shelf-controls {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 16px; padding: 14px; margin-bottom: 18px;
+  box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.control-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.search-input {
+  flex: 1; min-width: 200px;
+  padding: 11px 14px; border-radius: 12px;
+  border: 1.5px solid var(--border); font-size: 15px;
+  background: #F8FAFC; color: var(--text); outline: none;
+}
+.search-input:focus { border-color: var(--primary); background: #fff; }
+.select-box {
+  padding: 10px 12px; border-radius: 12px;
+  border: 1.5px solid var(--border); font-size: 14px; font-weight: 700;
+  background: #F8FAFC; color: var(--text);
+}
+.chip-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.chip-label { font-size: 12px; font-weight: 800; color: var(--muted); margin-right: 2px; }
+.filter-chip {
+  padding: 7px 13px; border-radius: 20px;
+  font-size: 13px; font-weight: 700;
+  background: #F1F5F9; color: #475569;
+  border: 1.5px solid transparent;
+}
+.filter-chip.active {
+  background: var(--primary-soft); color: var(--primary);
+  border-color: var(--primary-border);
+}
+
+/* Bookshelf Grid */
+.book-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 860px) {
+  .book-grid { grid-template-columns: repeat(2, 1fr); }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) { .book-grid { grid-template-columns: 1fr; } }
+
+.book-card {
+  background: var(--surface);
+  border: 2px solid var(--accent-border, var(--border));
+  border-radius: 20px; overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex; flex-direction: column;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  cursor: pointer; position: relative;
+}
+.book-card:active { transform: scale(0.985); }
+.book-card-top {
+  background: var(--accent-soft);
+  padding: 14px 14px 10px 14px;
+  display: flex; flex-direction: column; align-items: center; position: relative;
+}
+.book-badges { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 10px; border-radius: 12px;
+  font-size: 11.5px; font-weight: 800;
+}
+.pill-accent { background: var(--accent); color: #fff; }
+.pill-soft { background: #FFFFFF; color: var(--accent-dark); border: 1px solid var(--accent-border); }
+.pill-new { background: #F59E0B; color: #fff; }
+.pill-done { background: #059669; color: #fff; }
+
+.book-thumb-wrap {
+  width: 132px; height: 132px; border-radius: 16px;
+  background: #FFFFFF; border: 2px solid rgba(255,255,255,0.9);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; padding: 4px;
+}
+.book-thumb { width: 100%; height: 100%; object-fit: contain; border-radius: 10px; }
+.book-card-body {
+  padding: 13px 15px 15px 15px;
+  display: flex; flex-direction: column; flex: 1; justify-content: space-between;
+}
+.bc-title { font-size: 16px; font-weight: 800; color: #0F172A; margin: 0 0 3px 0; line-height: 1.28; }
+.bc-author { font-size: 12.5px; color: var(--muted); margin: 0 0 10px 0; }
+.bc-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 9px; border-top: 1px solid #F1F5F9;
+  font-size: 13px; font-weight: 700;
+}
+.star-chip { color: #D97706; display: inline-flex; align-items: center; gap: 4px; }
+.new-word-chip { color: #EA580C; font-size: 12px; }
+
+/* Study View Header & Tabs */
+.study-hero {
+  background: var(--accent-soft);
+  border: 2px solid var(--accent-border);
+  border-radius: 22px; padding: 16px 18px;
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.back-btn {
+  padding: 10px 15px; border-radius: 13px;
+  background: #FFFFFF; border: 1.5px solid var(--accent-border);
+  color: var(--accent-dark); font-size: 14px; font-weight: 800;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.study-thumb {
+  width: 92px; height: 92px; border-radius: 14px;
+  background: #FFFFFF; border: 1.5px solid var(--accent-border);
+  object-fit: contain; padding: 4px; flex-shrink: 0;
+}
+.study-meta { flex: 1; min-width: 220px; }
+.study-title { font-size: 22px; font-weight: 800; color: #0F172A; margin: 4px 0 3px 0; line-height: 1.2; }
+.study-sub { font-size: 13.5px; color: #475569; margin: 0; }
+
+.subtabs {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  margin-bottom: 18px;
+}
+@media (max-width: 680px) { .subtabs { grid-template-columns: repeat(2, 1fr); } }
+.subtab-btn {
+  padding: 13px 10px; border-radius: 14px;
+  background: var(--surface); border: 2px solid var(--border);
+  font-size: 14px; font-weight: 800; color: #475569;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  transition: all 0.15s ease;
+}
+.subtab-btn.active {
+  background: var(--accent); color: #FFFFFF; border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+}
+
+/* Word Book Cards (Daily Why News TTS + Listen Again + Auto-read on New Word!) */
+.wb-toolbar {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 15px; padding: 11px 15px; margin-bottom: 14px;
+}
+.legend-inline {
+  display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 700; color: #334155; flex-wrap: wrap;
+}
+.word-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; }
+@media (max-width: 720px) { .word-list { grid-template-columns: 1fr; } }
+
+.word-card {
+  background: var(--surface); border: 2px solid var(--accent-border, var(--border));
+  border-radius: 20px; padding: 15px 16px;
+  box-shadow: var(--shadow);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.word-card.state-know { border-color: #10B981; background: #FAFFFD; }
+.word-card.state-new { border-color: #F59E0B; background: #FFFDF5; }
+.wc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.wc-word-wrap { display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+.wc-meta-line { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--accent-dark); }
+.wc-word { font-size: 24px; font-weight: 900; color: #0F172A; line-height: 1.15; }
+.tts-btn {
+  width: 46px; height: 46px; border-radius: 14px;
+  background: var(--accent-soft); color: var(--accent-dark);
+  border: 1.5px solid var(--accent-border);
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.tts-btn:active { transform: scale(0.94); background: var(--accent-mid); }
+
+.wc-meaning-box {
+  background: #F8FAFC; border: 1px solid #E2E8F0;
+  border-radius: 14px; padding: 11px 12px;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+}
+.wc-meaning { font-size: 15.5px; color: #1E293B; margin: 0; line-height: 1.42; font-weight: 600; flex: 1; }
+.exp-btn {
+  flex-shrink: 0;
+  padding: 7px 10px; min-height: 36px; border-radius: 11px;
+  background: #FFFFFF; border: 1.5px solid #CBD5E1;
+  color: var(--accent-dark); font-size: 12px; font-weight: 800;
+  display: inline-flex; align-items: center; gap: 5px;
+  white-space: nowrap;
+}
+.exp-btn:active { background: var(--accent-soft); }
+
+.wc-hint {
+  display: inline-block; align-self: flex-start;
+  font-size: 12.5px; font-weight: 800; color: var(--accent-dark);
+  background: var(--accent-soft); padding: 4px 10px; border-radius: 9px;
+}
+.know-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 4px; }
+.know-btn {
+  padding: 10px 10px; min-height: 46px; border-radius: 14px;
+  border: 2px solid var(--border); background: #FFFFFF;
+  font-size: 13.5px; font-weight: 800; color: #334155;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.know-btn.btn-know { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+.know-btn.btn-new { background: #FFF7ED; border-color: #FED7AA; color: #9A3412; }
+.know-btn.active-know { background: #10B981; border-color: #059669; color: #FFFFFF; }
+.know-btn.active-new { background: #F97316; border-color: #EA580C; color: #FFFFFF; }
+
+/* Quiz View (Star Reading Single-Question Flow) */
+.quiz-shell {
+  background: var(--surface); border: 2px solid var(--accent-border);
+  border-radius: 22px; padding: 22px 24px;
+  box-shadow: var(--shadow);
+}
+.q-progress-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 16px; flex-wrap: wrap;
+}
+.q-dots { display: flex; gap: 7px; flex-wrap: wrap; }
+.q-dot {
+  width: 36px; height: 36px; border-radius: 11px;
+  background: #F1F5F9; color: #64748B; font-size: 13px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 2px solid transparent;
+}
+.q-dot.current { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
+.q-dot.done { background: #FEF3C7; color: #B45309; border-color: #F59E0B; }
+.q-cue-row { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+.cue-badge {
+  padding: 5px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.4px;
+}
+.cue-opp { background: #FFE4E6; color: #BE123C; border: 1.5px solid #FDA4AF; }
+.cue-group { background: #FEF3C7; color: #B45309; border: 1.5px solid #FCD34D; }
+.cue-blank { background: #DBEAFE; color: #1D4ED8; border: 1.5px solid #93C5FD; }
+.cue-skill { background: var(--accent-soft); color: var(--accent-dark); border: 1.5px solid var(--accent-border); }
+
+.q-context {
+  font-size: 20px; font-weight: 700; color: #0F172A; line-height: 1.5;
+  background: #F8FAFC; border-radius: 15px; padding: 13px 16px;
+  margin: 0 0 12px 0;
+}
+.q-context u, .q-prompt u {
+  text-decoration: underline; text-decoration-thickness: 3px;
+  text-underline-offset: 4px; color: var(--accent-dark); font-weight: 800;
+}
+.blank-span {
+  display: inline-block; min-width: 110px;
+  border-bottom: 3px solid var(--accent); margin: 0 4px;
+  text-align: center; color: var(--accent); font-weight: 800;
+}
+.q-prompt { font-size: 19px; font-weight: 800; color: #1E293B; margin: 0 0 18px 0; }
+.choices-col { display: flex; flex-direction: column; gap: 11px; }
+.choice-btn {
+  width: 100%; text-align: left; min-height: 56px;
+  padding: 14px 18px; border-radius: 16px;
+  border: 2px solid #CBD5E1; background: #FFFFFF;
+  font-size: 18px; font-weight: 600; color: #0F172A;
+  display: flex; align-items: center; gap: 14px;
+  transition: all 0.15s ease;
+}
+.choice-btn:active { transform: scale(0.99); }
+.choice-letter {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: #F1F5F9; color: #1E3A8A; font-size: 15px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.choice-btn.tried-wrong {
+  opacity: 0.45; background: #F1F5F9; border-color: #CBD5E1;
+  pointer-events: none;
+}
+.choice-btn.correct-pick {
+  background: #FEF3C7; border-color: #F59E0B; color: #78350F;
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.22);
+}
+.choice-btn.correct-pick .choice-letter { background: #F59E0B; color: #fff; }
+
+@keyframes gentleWiggle {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+.wiggle { animation: gentleWiggle 0.3s ease; }
+
+.feedback-box {
+  margin-top: 16px; border-radius: 16px; padding: 15px 18px;
+  font-size: 16px; font-weight: 700;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.fb-hint { background: var(--amber-soft); border: 2px solid var(--amber-border); color: #92400E; }
+.fb-win { background: var(--green-soft); border: 2px solid var(--green-border); color: #065F46; }
+
+.cta-btn {
+  padding: 12px 20px; min-height: 46px; border-radius: 14px;
+  background: var(--accent, var(--primary)); color: #FFFFFF;
+  font-size: 15px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+}
+.cta-btn:active { transform: scale(0.97); }
+.cta-secondary {
+  padding: 10px 16px; min-height: 44px; border-radius: 13px;
+  background: #F1F5F9; color: #334155; border: 1.5px solid #CBD5E1;
+  font-size: 14px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+
+/* Quick Retell Cards */
+.retell-section {
+  margin-top: 20px; background: var(--surface);
+  border: 2px solid var(--accent-border); border-radius: 22px;
+  padding: 20px; box-shadow: var(--shadow);
+}
+.retell-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0 4px 0; }
+@media (max-width: 720px) { .retell-grid { grid-template-columns: 1fr; } }
+.retell-card {
+  background: var(--accent-soft); border: 1.5px solid var(--accent-border);
+  border-radius: 16px; padding: 14px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.retell-step-badge {
+  align-self: flex-start; background: var(--accent); color: #fff;
+  font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 10px;
+}
+.retell-prompt { font-size: 14.5px; font-weight: 700; color: #1E293B; }
+.retell-input {
+  width: 100%; min-height: 68px; border-radius: 10px;
+  border: 1.5px solid #CBD5E1; padding: 9px 10px;
+  font-size: 14.5px; resize: vertical; background: #fff; color: #0F172A;
+}
+
+/* Word Games */
+.game-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.flashcard {
+  background: var(--surface); border: 2.5px solid var(--primary-border);
+  border-radius: 24px; padding: 34px 26px; text-align: center;
+  box-shadow: var(--shadow); max-width: 640px; margin: 0 auto;
+  cursor: pointer; min-height: 250px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+}
+.match-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 14px; }
+@media (max-width: 680px) { .match-grid { grid-template-columns: 1fr; } }
+.match-col { display: flex; flex-direction: column; gap: 10px; }
+.match-btn {
+  padding: 14px 16px; border-radius: 14px; text-align: left;
+  background: #fff; border: 2px solid #CBD5E1; font-size: 16px; font-weight: 700; color: #0F172A;
+}
+.match-btn.selected { border-color: #2563EB; background: #EFF6FF; }
+.match-btn.matched { background: #ECFDF5; border-color: #059669; color: #047857; opacity: 0.72; pointer-events: none; }
+
+/* Reading Log Table */
+.log-wrap {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 18px; overflow: hidden; box-shadow: var(--shadow);
+  overflow-x: auto;
+}
+.data-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.data-tbl th {
+  background: #0F172A; color: #fff; padding: 11px 12px; text-align: left; font-weight: 700; white-space: nowrap;
+}
+.data-tbl td { padding: 11px 12px; border-top: 1px solid #E2E8F0; }
+.data-tbl tr:nth-child(even) td { background: #F8FAFC; }
+
+/* Parent Hub & Reset Confirm Modals (strictly non-overlapping via showModal/hideModal) */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  align-items: center; justify-content: center;
+  padding: 16px;
+}
+.modal-backdrop.confirm-layer { z-index: 120; background: rgba(15, 23, 42, 0.65); }
+.modal-box {
+  background: #FFFFFF; border-radius: 22px;
+  width: 100%; max-width: 860px; max-height: 90vh;
+  display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  border: 1px solid var(--border);
+}
+.modal-box.confirm-box { max-width: 430px; padding: 24px; text-align: center; }
+.modal-head {
+  padding: 16px 20px; border-bottom: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: #F8FAFC;
+}
+.modal-tabs {
+  display: flex; gap: 6px; padding: 10px 20px;
+  border-bottom: 1px solid var(--border); background: #FFFFFF; flex-wrap: wrap;
+}
+.mtab-btn {
+  padding: 9px 14px; border-radius: 11px; font-size: 13.5px; font-weight: 800;
+  background: #F1F5F9; color: #475569;
+}
+.mtab-btn.active { background: #0F172A; color: #FFFFFF; }
+.modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+
+.skill-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 13.5px; }
+.skill-bar-lbl { width: 145px; font-weight: 700; color: #334155; }
+.skill-bar-track { flex: 1; height: 14px; background: #E2E8F0; border-radius: 8px; overflow: hidden; }
+.skill-bar-fill { height: 100%; background: linear-gradient(90deg, #2563EB, #10B981); border-radius: 8px; }
+.skill-bar-pct { width: 92px; text-align: right; font-weight: 700; color: #0F172A; font-size: 13px; }
+
+.p-card {
+  background: #F8FAFC; border: 1.5px solid var(--border);
+  border-radius: 15px; padding: 15px 16px; margin-bottom: 14px;
+}
+.p-card h3 { margin: 0 0 7px 0; font-size: 15.5px; color: #0F172A; }
+.p-card p { margin: 0 0 10px 0; font-size: 13.5px; color: #475569; line-height: 1.5; }
+.json-area {
+  width: 100%; min-height: 140px; border-radius: 12px;
+  border: 1.5px solid #CBD5E1; padding: 10px 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px;
+  background: #FFFFFF; color: #0F172A;
+}
+
+.toast {
+  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+  background: #0F172A; color: #FFFFFF; padding: 12px 20px; border-radius: 14px;
+  font-size: 14px; font-weight: 800; z-index: 200;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+  opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+}
+.toast.show { opacity: 1; }
+</style>
+
+<!-- External Config & Books Data (GitHub Pages modular structure, identical to Daily Why News!) -->
+<script src="./app-config.js"></script>
+<script src="./books-data.js"></script>
+<script src="./books-extra.js" onerror="void 0"></script>
+</head>
+<body>
+
+<!-- Top Bar -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand" onclick="goHome()">
+      <div class="brand-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v14a1.5 1.5 0 0 0-1.5-1.5H4.5A2.5 2.5 0 0 0 2 20V5.5z"/>
+          <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v14a1.5 1.5 0 0 1 1.5-1.5h6A2.5 2.5 0 0 1 22 20V5.5z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Storybook Reader</div>
+        <div class="brand-sub">Lucas / Minjae &bull; SR 2.7+ Edition</div>
+      </div>
+    </div>
+
+    <nav class="nav-pills">
+      <button type="button" class="nav-btn active" id="nav-shelf" onclick="switchMainView('shelf')">Bookshelf</button>
+      <button type="button" class="nav-btn" id="nav-games" onclick="switchMainView('games')">Word Games</button>
+      <button type="button" class="nav-btn" id="nav-log" onclick="switchMainView('log')">Reading Log</button>
+    </nav>
+
+    <div class="top-right">
+      <span class="badge-star-top" id="top-stars-badge">★ 0 / 0</span>
+      <span class="badge-queue-top" id="top-queue-badge">Queue: 0</span>
+      <button type="button" class="parent-btn touch-btn" onclick="guardedOpenParentModal('analytics')">🔒 Parent Log</button>
+    </div>
+  </div>
+</header>
+
+<main class="container" id="app-root"></main>
+
+<!-- Parent Hub Modal (Korean UI — PIN protected, non-overlapping) -->
+<div class="modal-backdrop is-hidden" id="parent-modal" style="display:none;" role="dialog" aria-modal="true" onclick="if(event.target===this) closeParentModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <div style="font-size:17px; font-weight:800; color:#0F172A;">어머님용 학습 기록장 &amp; 책 관리 (Parent Log)</div>
+        <div style="font-size:12.5px; color:#64748B;">Google Sheets 양방향 동기화 · 4자리 PIN 잠금 · 새 책 추가 · GitHub용 데이터 내보내기</div>
+      </div>
+      <button type="button" class="cta-secondary touch-btn" onclick="closeParentModal()">닫기 ✕</button>
+    </div>
+    <div class="modal-tabs">
+      <button type="button" class="mtab-btn active" id="mtab-analytics" onclick="switchParentTab('analytics')">📊 학습 분석</button>
+      <button type="button" class="mtab-btn" id="mtab-add" onclick="switchParentTab('add')">➕ 책 추가 · GitHub 관리</button>
+      <button type="button" class="mtab-btn" id="mtab-sync" onclick="switchParentTab('sync')">☁️ Sheets 동기화 · 백업</button>
+    </div>
+    <div class="modal-body" id="parent-modal-body"></div>
+  </div>
+</div>
+
+<!-- Dedicated Reset Confirmation Modal (Daily Why News modal-overlap-free pattern) -->
+<div class="modal-backdrop confirm-layer is-hidden" id="reset-confirm-modal" style="display:none;" role="dialog" aria-modal="true" onclick="if(event.target===this) hideModal('reset-confirm-modal')">
+  <div class="modal-box confirm-box">
+    <h3 style="margin:0 0 8px 0; font-size:18px; color:#0F172A;">학습 진도만 초기화할까요?</h3>
+    <p style="margin:0 0 18px 0; font-size:13.5px; color:#475569; line-height:1.55;">
+      이 기기의 localStorage에 저장된 별, 단어 체크, 리텔링 기록, 대기 큐가 삭제됩니다.<br>
+      <strong>(추가해 둔 책 목록과 웹훅 URL·PIN은 그대로 유지됩니다.)</strong>
+    </p>
+    <div style="display:flex; gap:10px;">
+      <button type="button" class="cta-secondary touch-btn" style="flex:1;" onclick="hideModal('reset-confirm-modal')">취소</button>
+      <button type="button" class="cta-btn touch-btn" style="flex:1; background:#D97706;" onclick="confirmResetProgress()">초기화하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========================
+// 1. EXTERNAL CONFIG & STORAGE KEYS (Daily Why News compatible!)
+// ========================
+const APP_CFG = window.APP_CONFIG || {};
+const DEFAULT_WEBHOOK_URL = APP_CFG.webhookUrl || "https://script.google.com/macros/s/REPLACE_WITH_YOUR_DEPLOYMENT_ID/exec";
+const DEFAULT_PARENT_PIN = /^\d{4}$/.test(String(APP_CFG.parentPin || "").trim()) ? String(APP_CFG.parentPin).trim() : "1234";
+
+const STORAGE_KEYS = {
+  PROGRESS: "storybook_reader_progress_v1",
+  CUSTOM_BOOKS: "storybook_reader_custom_books_v1",
+  WEBHOOK: "sb_webhook_url_v1",
+  QUEUE: "sb_pending_queue_v1",
+  SYNC: "sb_sheet_last_sync_v1",
+  RESET_TS: "sb_local_reset_v1",
+  PARENT_PIN: "sb_parent_pin_v1"
+};
+const BATCH_SIZE = 5;
+
+const BUILTIN_BOOKS = Array.isArray(window.ALL_BOOKS) ? window.ALL_BOOKS : [];
+const EXTRA_JS_BOOKS = Array.isArray(window.EXTRA_BOOKS) ? window.EXTRA_BOOKS : [];
+const SAMPLE_NEW_BOOK = Array.isArray(window.SAMPLE_NEW_BOOK) ? window.SAMPLE_NEW_BOOK : [];
+
+// ========================
+// 2. STATE & PERSISTENCE
+// ========================
+let state = {
+  mainView: "shelf", // 'shelf' | 'book' | 'games' | 'log'
+  activeBookId: null,
+  bookTab: "wordbook", // 'wordbook' | 'quiz' | 'story' | 'summary'
+  wbFilter: "all",
+  quizIndex: 0,
+  storyIndex: 0,
+  triedWrongCurrent: [],
+  hintMsg: "",
+  solvedCurrent: false,
+  // Shelf filters & Daily Why News style 5-book batch tabs
+  activeBatchKey: "all", // 'all' | '01-05' | '06-10' | ...
+  search: "",
+  atosFilter: "all",
+  statusFilter: "all",
+  sortBy: "num",
+  // Games
+  gameTab: "flashcards",
+  fcIndex: 0,
+  fcFlipped: false,
+  matchState: null,
+  netState: null,
+  // Parent modal
+  parentTab: "analytics",
+  externalJsonBooks: []
+};
+
+let progress = loadJSON(STORAGE_KEYS.PROGRESS, {
+  wordCheck: {},  // { [bookId]: { [wordKey]: 'know' | 'new' } }
+  answers: {},    // { [bookId]: { [qNum]: { solved, firstTryCorrect, attempts, type, diff, word, chosenAnswer, ts } } }
+  retell: {},     // { [bookId]: { notes: ['','',''], toldOutLoud: false } }
+  completedAt: {} // { [bookId]: 'YYYY-MM-DD' }
+});
+let customBooks = loadJSON(STORAGE_KEYS.CUSTOM_BOOKS, []);
+let queue = loadJSON(STORAGE_KEYS.QUEUE, []);
+let webhookUrl = DEFAULT_WEBHOOK_URL;
+let qStartTime = Date.now();
+let flushTimer = null;
+
+function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) { return fallback; }
+}
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(progress)); } catch (e) {}
+}
+function saveQueue() {
+  try { localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(queue)); } catch (e) {}
+  updateTopBadges();
+}
+function saveCustomBooks() {
+  try {
+    localStorage.setItem(STORAGE_KEYS.CUSTOM_BOOKS, JSON.stringify(customBooks));
+    return true;
+  } catch (e) {
+    showToast("저장 공간이 부족합니다. 표지 이미지 크기를 줄이거나 백업 후 정리해 주세요.");
+    return false;
+  }
+}
+
+function isWebhookConfigured(url) {
+  return typeof url === "string"
+    && url.startsWith("https://script.google.com/macros/s/")
+    && url.endsWith("/exec")
+    && !url.includes("REPLACE_WITH_YOUR_DEPLOYMENT_ID");
+}
+
+function resolveInitialWebhookUrl() {
+  const configured = isWebhookConfigured(DEFAULT_WEBHOOK_URL) ? DEFAULT_WEBHOOK_URL.trim() : "";
+  const saved = (localStorage.getItem(STORAGE_KEYS.WEBHOOK) || "").trim();
+  if (configured && (!isWebhookConfigured(saved) || saved !== configured)) {
+    localStorage.setItem(STORAGE_KEYS.WEBHOOK, configured);
+    return configured;
+  }
+  return saved || DEFAULT_WEBHOOK_URL;
+}
+
+// Modal helpers (Daily Why News overlap-free pattern)
+function showModal(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove("is-hidden");
+  el.style.display = "flex";
+}
+function hideModal(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add("is-hidden");
+  el.style.display = "none";
+}
+
+// Merge BUILTIN_BOOKS + EXTRA_JS_BOOKS + externalJsonBooks + customBooks
+function getAllBooks() {
+  const map = new Map();
+  BUILTIN_BOOKS.forEach(b => { const n = normalizeBook(b, b.num); if (n) map.set(n.id, { ...n, _source: "builtin" }); });
+  EXTRA_JS_BOOKS.forEach(b => { const n = normalizeBook(b, b.num); if (n) map.set(n.id, { ...n, _source: "external" }); });
+  state.externalJsonBooks.forEach(b => { const n = normalizeBook(b, b.num); if (n) map.set(n.id, { ...n, _source: "external" }); });
+  customBooks.forEach(b => { const n = normalizeBook(b, b.num); if (n) map.set(n.id, { ...n, _source: "custom" }); });
+  return Array.from(map.values());
+}
+
+function getBookById(id) {
+  return getAllBooks().find(b => b.id === id) || null;
+}
+
+function getBookByNum(num) {
+  return getAllBooks().find(b => Number(b.num) === Number(num)) || null;
+}
+
+function bookVolLabel(book) {
+  return "Book " + String(book.num).padStart(2, "0");
+}
+
+function buildBatches(books) {
+  const sorted = [...books].sort((a, b) => (a.num || 0) - (b.num || 0));
+  const out = [];
+  for (let i = 0; i < sorted.length; i += BATCH_SIZE) {
+    const items = sorted.slice(i, i + BATCH_SIZE);
+    const start = String(items[0].num || (i + 1)).padStart(2, "0");
+    const end = String(items[items.length - 1].num || (i + items.length)).padStart(2, "0");
+    out.push({ key: `${start}-${end}`, label: `Book ${start}–${end}`, ids: new Set(items.map(x => x.id)) });
+  }
+  return out;
+}
+
+// Auto-fetch optional ./books_extra.json when hosted on GitHub Pages / NAS
+async function tryLoadExternalJsonBooks() {
+  if (location.protocol !== "http:" && location.protocol !== "https:") return;
+  try {
+    const res = await fetch("./books_extra.json", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    const arr = Array.isArray(data) ? data : (data.books || []);
+    const valid = arr.map((b, i) => normalizeBook(b, BUILTIN_BOOKS.length + i + 1)).filter(Boolean);
+    if (valid.length) {
+      state.externalJsonBooks = valid;
+      render();
+    }
+  } catch (e) { /* silent fallback when no books_extra.json exists */ }
+}
+
+// ========================
+// 3. SVG ICONS & iOS SAFARI–SAFE TTS (Daily Why News exact behavior!)
+// ========================
+function svgSmile(size=18, color="currentColor") {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="vertical-align:middle"><circle cx="12" cy="12" r="10" stroke="${color}" stroke-width="2"/><circle cx="8.6" cy="9.8" r="1.3" fill="${color}"/><circle cx="15.4" cy="9.8" r="1.3" fill="${color}"/><path d="M7.8 14.2 Q12 18.2 16.2 14.2" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round"/></svg>`;
+}
+function svgQuest(size=18, color="currentColor") {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="vertical-align:middle"><circle cx="12" cy="12" r="10" stroke="${color}" stroke-width="2"/><path d="M9.3 9.2 C9.3 7.4 10.5 6.4 12.1 6.4 C13.8 6.4 14.9 7.4 14.9 8.9 C14.9 10.3 13.7 11.0 12.7 11.7 C12.1 12.1 12.0 12.6 12.0 13.5" fill="none" stroke="${color}" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1.3" fill="${color}"/></svg>`;
+}
+function svgSpeaker(size=20) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+}
+function svgStar(filled=true, size=18) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${filled ? '#F59E0B' : 'none'}" stroke="#F59E0B" stroke-width="2" style="vertical-align:middle"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>`;
+}
+function fallbackBookArt(book) {
+  const colors = { sky: "#2563EB", mint: "#059669", peach: "#EA580C", lavender: "#7C3AED" };
+  const c = colors[book.theme] || "#2563EB";
+  return `<svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    <rect x="14" y="18" width="92" height="84" rx="14" fill="${c}" opacity="0.14"/>
+    <path d="M26 36 C26 30 31 26 37 26 H57 V90 H37 C31 90 26 92 26 92 Z" fill="#fff" stroke="${c}" stroke-width="3.5"/>
+    <path d="M94 36 C94 30 89 26 83 26 H63 V90 H83 C89 90 94 92 94 92 Z" fill="#fff" stroke="${c}" stroke-width="3.5"/>
+    <circle cx="60" cy="56" r="14" fill="${c}" opacity="0.22"/>
+    <polygon points="60 45 63.2 52 70.8 53 65.2 58 66.6 65.5 60 61.8 53.4 65.5 54.8 58 49.2 53 56.8 52" fill="#F59E0B"/>
+  </svg>`;
+}
+
+let cachedVoices = [];
+function initVoices() {
+  try {
+    if (!("speechSynthesis" in window)) return;
+    cachedVoices = window.speechSynthesis.getVoices() || [];
+    window.speechSynthesis.onvoiceschanged = () => {
+      cachedVoices = window.speechSynthesis.getVoices() || [];
+    };
+  } catch (e) {}
+}
+initVoices();
+
+function pickEnglishVoice() {
+  const voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || cachedVoices || [];
+  if (voices.length) cachedVoices = voices;
+  const norm = v => String(v.lang || "").replace("_", "-").toLowerCase();
+  return voices.find(v => /Samantha|Aaron|Alex|Google US English/i.test(v.name) && norm(v).startsWith("en"))
+      || voices.find(v => norm(v) === "en-us")
+      || voices.find(v => norm(v).startsWith("en-"))
+      || null;
+}
+
+function speakEnglish(text) {
+  try {
+    if (!("speechSynthesis" in window)) {
+      showToast("Audio is not available on this browser.");
+      return;
+    }
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    u.rate = 0.85;
+    u.pitch = 1.0;
+    const pref = pickEnglishVoice();
+    if (pref) u.voice = pref;
+    synth.speak(u);
+  } catch (e) {
+    showToast("스피커 버튼을 한 번 더 눌러 주세요.");
+  }
+}
+
+function speakWordExplanation(item) {
+  if (!item) return;
+  const posMap = { "n.": "noun", "v.": "verb", "adj.": "adjective", "adv.": "adverb", "phr. v.": "phrase" };
+  const spokenPos = item.pos ? (posMap[item.pos.toLowerCase()] || item.pos) : "";
+  const cleanHint = item.hint
+    ? item.hint
+        .replace(/\|/g, ". ")
+        .replace(/\bOpp:\s*/gi, "Opposite: ")
+        .replace(/\bLike:\s*/gi, "Similar to: ")
+        .replace(/\bAlso:\s*/gi, "Also means: ")
+        .replace(/\bStronger:\s*/gi, "Stronger word: ")
+        .replace(/->/g, " to ")
+    : "";
+  const parts = [
+    item.word + ".",
+    spokenPos ? spokenPos + "." : "",
+    item.meaning ? "means " + item.meaning + "." : "",
+    cleanHint
+  ].filter(Boolean);
+  speakEnglish(parts.join(" "));
+}
+
+function esc(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function safePromptHtml(str) {
+  return esc(str)
+    .replace(/&lt;u&gt;/g, "<u>").replace(/&lt;\/u&gt;/g, "</u>")
+    .replace(/&lt;strong&gt;/g, "<strong>").replace(/&lt;\/strong&gt;/g, "</strong>")
+    .replace(/_____/g, '<span class="blank-span">&nbsp;</span>');
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+// ========================
+// 4. WORD KEY & GOOGLE SHEETS TWO-WAY SYNC (Daily Why News compatible!)
+// ========================
+function wordKey(word) {
+  return "main::" + String(word || "").trim().toLowerCase();
+}
+function getWordStatus(bookId, word) {
+  const map = progress.wordCheck[bookId];
+  if (!map) return null;
+  return map[wordKey(word)] ?? map[word] ?? null;
+}
+
+function enqueueLog(entry, debounceMs = 0) {
+  queue.push(entry);
+  saveQueue();
+  if (debounceMs > 0) {
+    clearTimeout(flushTimer);
+    flushTimer = setTimeout(() => flushQueue(), debounceMs);
+  } else {
+    flushQueue();
+  }
+}
+
+function sendWordCheckLog(book, wordIdx, item, statusVal) {
+  enqueueLog({
+    timestamp: new Date().toISOString(),
+    vol: bookVolLabel(book),
+    question: "W" + (wordIdx + 1),
+    word: item.word,
+    type: "WordCheck",
+    firstTryCorrect: statusVal === "know",
+    retries: 0,
+    chosenAnswer: statusVal || "cleared",
+    correctAnswer: "know",
+    durationSec: 0
+  }, 900);
+}
+
+async function flushQueue() {
+  if (!queue.length || !isWebhookConfigured(webhookUrl)) return;
+  const batch = queue.slice();
+  try {
+    await fetch(webhookUrl, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(batch)
+    });
+    queue = queue.slice(batch.length);
+    saveQueue();
+  } catch (err) {
+    console.warn("Queue deferred:", err);
+  }
+}
+
+function parseBookNumFromVol(volStr) {
+  // Match ONLY "Book 01", "Book 14", etc. so sharing the same sheet with Daily Why News ("Vol. 01") never collides!
+  const m = String(volStr || "").trim().match(/^Book\s*(\d+)/i);
+  return m ? Number(m[1]) : null;
+}
+
+function mergeLogsIntoState(logs) {
+  if (!Array.isArray(logs) || !logs.length) return false;
+  let changed = false;
+  logs.forEach(row => {
+    const volStr = row.Vol ?? row.vol ?? "";
+    const bookNum = parseBookNumFromVol(volStr);
+    if (!bookNum) return;
+    const book = getBookByNum(bookNum);
+    if (!book) return;
+
+    const qStr = String(row.Question ?? row.question ?? "").trim();
+    const typeStr = String(row.Type ?? row.type ?? "").trim();
+    if (!qStr || qStr.toUpperCase() === "TEST") return;
+
+    // 1) WordCheck rows (W1..W8)
+    if (typeStr === "WordCheck" || /^W\d+/i.test(qStr)) {
+      const chosen = String(row.ChosenAnswer ?? row.chosenAnswer ?? "").trim().toLowerCase();
+      const word = String(row.Word ?? row.word ?? "").trim();
+      if (word && (chosen === "know" || chosen === "new" || chosen === "cleared")) {
+        if (!progress.wordCheck[book.id]) progress.wordCheck[book.id] = {};
+        const key = wordKey(word);
+        const val = chosen === "cleared" ? null : chosen;
+        if (progress.wordCheck[book.id][key] !== val) {
+          progress.wordCheck[book.id][key] = val;
+          changed = true;
+        }
+      }
+      return;
+    }
+
+    // 2) Retell rows
+    if (typeStr === "Retell" || qStr.toUpperCase() === "RETELL") {
+      const chosen = String(row.ChosenAnswer ?? row.chosenAnswer ?? "").trim().toLowerCase();
+      if (!progress.retell[book.id]) progress.retell[book.id] = { notes: ["", "", ""], toldOutLoud: false };
+      const done = chosen === "done" || String(row.FirstTryCorrect ?? row.firstTryCorrect).toUpperCase() === "TRUE";
+      if (progress.retell[book.id].toldOutLoud !== done) {
+        progress.retell[book.id].toldOutLoud = done;
+        changed = true;
+      }
+      return;
+    }
+
+    // 3) Quiz rows (Q1..Q10)
+    const qMatch = qStr.match(/^Q?(\d+)$/i);
+    if (!qMatch) return;
+    const qNum = Number(qMatch[1]);
+    const qObj = book.questions.find(item => Number(item.q) === qNum);
+    if (!qObj) return;
+
+    if (!progress.answers[book.id]) progress.answers[book.id] = {};
+    const existing = progress.answers[book.id][qNum];
+    const retries = Number(row.Retries ?? row.retries ?? 0);
+    const firstTry = String(row.FirstTryCorrect ?? row.firstTryCorrect).toUpperCase() === "TRUE";
+    const chosen = String(row.ChosenAnswer ?? row.chosenAnswer ?? "").trim().toUpperCase();
+    const correct = String(row.CorrectAnswer ?? row.correctAnswer ?? qObj.ans).trim().toUpperCase();
+    const ts = String(row.Timestamp ?? row.timestamp ?? new Date().toISOString());
+
+    // Mark solved if row records the correct answer (or if legacy row has no chosenAnswer)
+    const isSolvedRow = !chosen || chosen === correct || chosen === qObj.ans;
+    if (isSolvedRow && (!existing || !existing.solved)) {
+      progress.answers[book.id][qNum] = {
+        solved: true,
+        firstTryCorrect: existing && existing.firstTryCorrect !== null ? existing.firstTryCorrect : firstTry,
+        attempts: Math.max(existing?.attempts || 0, retries + 1),
+        type: typeStr || qObj.type,
+        diff: qObj.diff || "M",
+        word: String(row.Word ?? row.word ?? qObj.word),
+        chosenAnswer: chosen || qObj.ans,
+        ts
+      };
+      changed = true;
+    }
+  });
+
+  // Update completedAt dates for any fully completed books
+  getAllBooks().forEach(b => {
+    const st = getBookStats(b);
+    if (st.solved >= st.qTotal && !progress.completedAt[b.id]) {
+      const ans = progress.answers[b.id] || {};
+      const latestTs = Object.values(ans).map(r => r.ts || "").sort().pop();
+      progress.completedAt[b.id] = (latestTs || new Date().toISOString()).slice(0, 10);
+      changed = true;
+    }
+  });
+
+  if (changed) {
+    saveProgress();
+    render();
+  }
+  return changed;
+}
+
+async function pullQuizLogsFromSheet(url, showMsg, isAutoSync) {
+  const targetUrl = url || webhookUrl;
+  if (!isWebhookConfigured(targetUrl)) return false;
+  if (isAutoSync && localStorage.getItem(STORAGE_KEYS.RESET_TS)) return false;
+  try {
+    const sep = targetUrl.includes("?") ? "&" : "?";
+    const res = await fetch(`${targetUrl}${sep}limit=1000`, { redirect: "follow" });
+    if (!res.ok) return false;
+    const data = await res.json();
+    if (data && data.ok && Array.isArray(data.logs)) {
+      const changed = mergeLogsIntoState(data.logs);
+      localStorage.setItem(STORAGE_KEYS.SYNC, new Date().toISOString());
+      if (showMsg) showToast(changed ? "시트 기록을 불러왔습니다!" : "이미 최신 상태입니다.");
+      return true;
+    }
+  } catch (e) {
+    console.warn("Sheet pull skipped:", e);
+    if (showMsg) showToast("시트 불러오기에 실패했습니다. Apps Script doGet 배포를 확인해 주세요.");
+  }
+  return false;
+}
+
+// ========================
+// 5. PROGRESS HELPERS & TOP BAR BADGES
+// ========================
+function getBookStats(book) {
+  const ansMap = progress.answers[book.id] || {};
+  const qTotal = book.questions.length;
+  let solved = 0, firstTry = 0;
+  book.questions.forEach(q => {
+    const rec = ansMap[q.q];
+    if (rec && rec.solved) {
+      solved++;
+      if (rec.firstTryCorrect) firstTry++;
+    }
+  });
+  let knowCount = 0, newCount = 0;
+  book.words.forEach(w => {
+    const st = getWordStatus(book.id, w.word);
+    if (st === "know") knowCount++;
+    else if (st === "new") newCount++;
+  });
+  const retellDone = !!(progress.retell[book.id] && progress.retell[book.id].toldOutLoud);
+  const status = solved >= qTotal ? "done" : (solved > 0 || knowCount > 0 || newCount > 0 ? "progress" : "todo");
+  return { solved, qTotal, firstTry, knowCount, newCount, retellDone, status };
+}
+
+function updateTopBadges() {
+  const all = getAllBooks();
+  let totalStars = 0, maxStars = 0;
+  all.forEach(b => {
+    const st = getBookStats(b);
+    totalStars += st.solved + (st.retellDone ? 1 : 0);
+    maxStars += st.qTotal + 1;
+  });
+  const sb = document.getElementById("top-stars-badge");
+  if (sb) sb.textContent = `★ ${totalStars} / ${maxStars}`;
+  const qb = document.getElementById("top-queue-badge");
+  if (qb) {
+    qb.textContent = `Queue: ${queue.length}`;
+    qb.classList.toggle("has-pending", queue.length > 0);
+  }
+}
+
+// ========================
+// 6. NAVIGATION & RENDERING
+// ========================
+function goHome() { switchMainView("shelf"); }
+
+function switchMainView(view) {
+  state.mainView = view;
+  ["shelf", "games", "log"].forEach(v => {
+    const b = document.getElementById("nav-" + v);
+    if (b) b.classList.toggle("active", v === view);
+  });
+  if (view === "games") initGameIfNeeded();
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openBook(bookId, tab="wordbook") {
+  state.activeBookId = bookId;
+  state.mainView = "book";
+  state.bookTab = tab;
+  state.wbFilter = "all";
+  state.quizIndex = 0;
+  state.storyIndex = 0;
+  resetQuestionUI();
+  ["shelf", "games", "log"].forEach(v => {
+    const b = document.getElementById("nav-" + v);
+    if (b) b.classList.remove("active");
+  });
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function switchBookTab(tab) {
+  state.bookTab = tab;
+  resetQuestionUI();
+  const b = getBookById(state.activeBookId);
+  if (b && tab === "quiz") {
+    const ans = progress.answers[b.id] || {};
+    const firstUnsolved = b.questions.slice(0, 8).findIndex(q => !(ans[q.q] && ans[q.q].solved));
+    state.quizIndex = firstUnsolved >= 0 ? firstUnsolved : 0;
+  }
+  if (b && tab === "story") {
+    const ans = progress.answers[b.id] || {};
+    const firstUnsolved = b.questions.slice(8).findIndex(q => !(ans[q.q] && ans[q.q].solved));
+    state.storyIndex = firstUnsolved >= 0 ? firstUnsolved : 0;
+  }
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetQuestionUI() {
+  state.triedWrongCurrent = [];
+  state.hintMsg = "";
+  state.solvedCurrent = false;
+  qStartTime = Date.now();
+}
+
+function render() {
+  updateTopBadges();
+  const root = document.getElementById("app-root");
+  if (state.mainView === "shelf") root.innerHTML = renderShelf();
+  else if (state.mainView === "book") root.innerHTML = renderBookView();
+  else if (state.mainView === "games") root.innerHTML = renderGamesView();
+  else if (state.mainView === "log") root.innerHTML = renderReadingLogView();
+}
+
+// ========================
+// 7. BOOKSHELF VIEW (5-BOOK BATCH TABS + ATOS FILTER + SEARCH)
+// ========================
+function renderShelf() {
+  const all = getAllBooks();
+  const batches = buildBatches(all);
+  if (state.activeBatchKey !== "all" && !batches.some(b => b.key === state.activeBatchKey)) {
+    state.activeBatchKey = "all";
+  }
+
+  let booksDone = 0, totalStars = 0, totalKnow = 0, totalNew = 0;
+  all.forEach(b => {
+    const st = getBookStats(b);
+    if (st.status === "done") booksDone++;
+    totalStars += st.solved + (st.retellDone ? 1 : 0);
+    totalKnow += st.knowCount;
+    totalNew += st.newCount;
+  });
+
+  const activeBatchObj = batches.find(b => b.key === state.activeBatchKey) || null;
+  let filtered = all.filter(b => {
+    if (activeBatchObj && !activeBatchObj.ids.has(b.id)) return false;
+    if (state.search.trim()) {
+      const q = state.search.trim().toLowerCase();
+      const hay = (b.title + " " + (b.author || "") + " " + (b.series || "")).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    const atos = parseFloat(b.atos) || 0;
+    if (state.atosFilter === "2.0-2.3" && !(atos >= 2.0 && atos <= 2.39)) return false;
+    if (state.atosFilter === "2.4-2.6" && !(atos >= 2.4 && atos <= 2.69)) return false;
+    if (state.atosFilter === "2.7-2.9" && !(atos >= 2.7 && atos <= 2.99)) return false;
+    if (state.atosFilter === "3.0+" && !(atos >= 3.0)) return false;
+    const st = getBookStats(b).status;
+    if (state.statusFilter !== "all" && st !== state.statusFilter) return false;
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    if (state.sortBy === "atos-asc") return (parseFloat(a.atos) || 0) - (parseFloat(b.atos) || 0) || a.num - b.num;
+    if (state.sortBy === "atos-desc") return (parseFloat(b.atos) || 0) - (parseFloat(a.atos) || 0) || a.num - b.num;
+    if (state.sortBy === "newest") return (b.num || 0) - (a.num || 0);
+    return (a.num || 0) - (b.num || 0);
+  });
+
+  const batchTabsHtml = `
+    <div class="batch-bar no-scrollbar">
+      <button type="button" class="batch-btn touch-btn ${state.activeBatchKey === "all" ? "active" : ""}" onclick="state.activeBatchKey='all'; render()">All Books (${all.length})</button>
+      ${batches.map(bt =>
+        `<button type="button" class="batch-btn touch-btn ${state.activeBatchKey === bt.key ? "active" : ""}" onclick="state.activeBatchKey='${esc(bt.key)}'; render()">${esc(bt.label)}</button>`
+      ).join("")}
+    </div>`;
+
+  const cardsHtml = filtered.length ? filtered.map(b => {
+    const st = getBookStats(b);
+    const thumb = b.image
+      ? `<img class="book-thumb" src="${b.image}" alt="${esc(b.title)}" />`
+      : fallbackBookArt(b);
+    const isAdded = b._source !== "builtin";
+    return `
+      <div class="book-card t-${esc(b.theme || "sky")}" onclick="openBook('${esc(b.id)}')">
+        <div class="book-card-top">
+          <div class="book-badges">
+            <span class="pill pill-accent">${bookVolLabel(b)}</span>
+            <div style="display:flex; gap:5px;">
+              ${isAdded ? '<span class="pill pill-new">NEW</span>' : ""}
+              ${st.status === "done" ? '<span class="pill pill-done">Done ✓</span>' : `<span class="pill pill-soft">ATOS ${esc(b.atos)}</span>`}
+            </div>
+          </div>
+          <div class="book-thumb-wrap">${thumb}</div>
+        </div>
+        <div class="book-card-body">
+          <div>
+            <h3 class="bc-title">${esc(b.title)}</h3>
+            <p class="bc-author">${b.author ? esc(b.author) : esc(b.series || "Storybook")}${b.quizNum ? " &bull; Quiz #" + esc(b.quizNum) : ""}</p>
+          </div>
+          <div class="bc-footer">
+            <span class="star-chip">${svgStar(st.solved > 0, 17)} ${st.solved} / ${st.qTotal}</span>
+            ${st.newCount > 0
+              ? `<span class="new-word-chip">${svgQuest(15, "#EA580C")} ${st.newCount} new</span>`
+              : `<span style="color:#047857; font-size:12.5px;">${st.knowCount > 0 ? svgSmile(15, "#047857") + " " + st.knowCount + "/" + b.words.length : "Tap to Start →"}</span>`}
+          </div>
+        </div>
+      </div>`;
+  }).join("") : `<div style="grid-column:1/-1; text-align:center; padding:42px 20px; background:#fff; border-radius:18px; border:1.5px dashed #CBD5E1; color:#64748B; font-weight:700;">No books match this filter yet! Try "All Books" or add new books in Parent Log.</div>`;
+
+  return `
+    ${batchTabsHtml}
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Books Finished</div>
+        <div class="stat-val">${booksDone} <span style="font-size:14px; color:#64748B; font-weight:700;">/ ${all.length}</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Stars Earned</div>
+        <div class="stat-val" style="color:#D97706;">${svgStar(true, 22)} ${totalStars}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Words I Know</div>
+        <div class="stat-val" style="color:#047857;">${svgSmile(22, "#047857")} ${totalKnow}</div>
+      </div>
+      <div class="stat-card clickable" onclick="state.gameTab='flashcards'; switchMainView('games')">
+        <div class="stat-label">Review New Words</div>
+        <div class="stat-val" style="color:#B45309;">${svgQuest(22, "#D97706")} ${totalNew} <span style="font-size:13px;">→</span></div>
+      </div>
+    </div>
+
+    <div class="shelf-controls">
+      <div class="control-row">
+        <input class="search-input" type="search" placeholder="Search book title, author, or series..." value="${esc(state.search)}" oninput="state.search=this.value; render()" />
+        <select class="select-box" onchange="state.sortBy=this.value; render()">
+          <option value="num" ${state.sortBy === "num" ? "selected" : ""}>Sort: Book #</option>
+          <option value="newest" ${state.sortBy === "newest" ? "selected" : ""}>Sort: Newest Added</option>
+          <option value="atos-asc" ${state.sortBy === "atos-asc" ? "selected" : ""}>Sort: ATOS Low → High</option>
+          <option value="atos-desc" ${state.sortBy === "atos-desc" ? "selected" : ""}>Sort: ATOS High → Low</option>
+        </select>
+      </div>
+      <div class="control-row" style="justify-content:space-between;">
+        <div class="chip-group">
+          <span class="chip-label">ATOS:</span>
+          ${["all", "2.0-2.3", "2.4-2.6", "2.7-2.9", "3.0+"].map(f =>
+            `<button type="button" class="filter-chip ${state.atosFilter === f ? "active" : ""}" onclick="state.atosFilter='${f}'; render()">${f === "all" ? "All Levels" : f}</button>`
+          ).join("")}
+        </div>
+        <div class="chip-group">
+          <span class="chip-label">Status:</span>
+          ${[["all", "All"], ["todo", "To Read"], ["progress", "In Progress"], ["done", "Done"]].map(([val, lbl]) =>
+            `<button type="button" class="filter-chip ${state.statusFilter === val ? "active" : ""}" onclick="state.statusFilter='${val}'; render()">${lbl}</button>`
+          ).join("")}
+        </div>
+      </div>
+    </div>
+
+    <div class="book-grid">${cardsHtml}</div>
+  `;
+}
+
+// ========================
+// 8. BOOK STUDY VIEW (WORD BOOK + TTS EXPLANATION / VOCAB QUIZ / STORY CHECK & RETELL / TROPHY)
+// ========================
+function renderBookView() {
+  const b = getBookById(state.activeBookId);
+  if (!b) return `<p>Book not found.</p>`;
+  const st = getBookStats(b);
+  const thumb = b.image ? `<img class="study-thumb" src="${b.image}" alt="${esc(b.title)}" />` : `<div class="study-thumb">${fallbackBookArt(b)}</div>`;
+
+  let inner = "";
+  if (state.bookTab === "wordbook") inner = renderWordBookTab(b);
+  else if (state.bookTab === "quiz") inner = renderQuizTab(b, false);
+  else if (state.bookTab === "story") inner = renderStoryTab(b);
+  else if (state.bookTab === "summary") inner = renderBookSummaryTab(b);
+
+  return `
+    <div class="t-${esc(b.theme || "sky")}">
+      <div class="study-hero">
+        <button type="button" class="back-btn touch-btn" onclick="goHome()">← Bookshelf</button>
+        ${thumb}
+        <div class="study-meta">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <span class="pill pill-accent">${bookVolLabel(b)}</span>
+            <span class="pill pill-soft">ATOS ${esc(b.atos)}</span>
+            ${b.quizNum ? `<span class="pill pill-soft">Quiz #${esc(b.quizNum)}</span>` : ""}
+            <span class="pill pill-soft">${svgStar(true, 14)} ${st.solved} / ${st.qTotal}</span>
+          </div>
+          <h1 class="study-title">${esc(b.title)}</h1>
+          <p class="study-sub">${b.author ? "by " + esc(b.author) + " &bull; " : ""}${esc(b.intro || "")}</p>
+        </div>
+      </div>
+
+      <div class="subtabs">
+        <button type="button" class="subtab-btn touch-btn ${state.bookTab === "wordbook" ? "active" : ""}" onclick="switchBookTab('wordbook')">1. Word Book (${b.words.length})</button>
+        <button type="button" class="subtab-btn touch-btn ${state.bookTab === "quiz" ? "active" : ""}" onclick="switchBookTab('quiz')">2. Vocab Quiz (Q1–Q8)</button>
+        <button type="button" class="subtab-btn touch-btn ${state.bookTab === "story" ? "active" : ""}" onclick="switchBookTab('story')">3. Story Check &amp; Retell</button>
+        <button type="button" class="subtab-btn touch-btn ${state.bookTab === "summary" ? "active" : ""}" onclick="switchBookTab('summary')">4. Trophy Room</button>
+      </div>
+
+      ${inner}
+    </div>
+  `;
+}
+
+function setWordCheckByIdx(bookId, wordIdx, val) {
+  const b = getBookById(bookId);
+  if (!b || !b.words[wordIdx]) return;
+  const item = b.words[wordIdx];
+  if (!progress.wordCheck[bookId]) progress.wordCheck[bookId] = {};
+  const key = wordKey(item.word);
+  const cur = getWordStatus(bookId, item.word);
+  const nextVal = cur === val ? null : val;
+  progress.wordCheck[bookId][key] = nextVal;
+  saveProgress();
+  // Send debounced WordCheck log to Google Sheets (Daily Why News feature!)
+  sendWordCheckLog(b, wordIdx, item, nextVal);
+  // Auto-read full explanation when tapping "New word" (Daily Why News feature!)
+  if (nextVal === "new") {
+    speakWordExplanation(item);
+  }
+  render();
+}
+
+function speakWordByIdx(bookId, wordIdx) {
+  const b = getBookById(bookId);
+  if (!b || !b.words[wordIdx]) return;
+  speakEnglish(b.words[wordIdx].word);
+}
+
+function speakExplanationByIdx(bookId, wordIdx) {
+  const b = getBookById(bookId);
+  if (!b || !b.words[wordIdx]) return;
+  speakWordExplanation(b.words[wordIdx]);
+}
+
+function renderWordBookTab(b) {
+  const list = state.wbFilter === "new"
+    ? b.words.filter(w => getWordStatus(b.id, w.word) === "new")
+    : b.words;
+
+  const cards = list.length ? list.map(w => {
+    const wIdx = b.words.indexOf(w);
+    const status = getWordStatus(b.id, w.word) || "";
+    return `
+      <div class="word-card ${status === "know" ? "state-know" : (status === "new" ? "state-new" : "")}">
+        <div>
+          <div class="wc-top">
+            <div class="wc-word-wrap" onclick="speakWordByIdx('${esc(b.id)}', ${wIdx})">
+              <div class="wc-meta-line">#${wIdx + 1}${w.pos ? " &bull; " + esc(w.pos) : ""}</div>
+              <div class="wc-word">${esc(w.word)}</div>
+            </div>
+            <button type="button" class="tts-btn touch-btn" title="Hear word" aria-label="Hear ${esc(w.word)}" onclick="speakWordByIdx('${esc(b.id)}', ${wIdx})">${svgSpeaker(20)}</button>
+          </div>
+          <div class="wc-meaning-box" style="margin-top:10px;">
+            <p class="wc-meaning">${esc(w.meaning)}</p>
+            <button type="button" class="exp-btn touch-btn" title="설명 다시 듣기" onclick="speakExplanationByIdx('${esc(b.id)}', ${wIdx})">
+              ${svgSpeaker(15)}<span>설명 다시 듣기</span>
+            </button>
+          </div>
+          ${w.hint ? `<div class="wc-hint" style="margin-top:8px;">${esc(w.hint)}</div>` : ""}
+        </div>
+        <div class="know-row">
+          <button type="button" class="know-btn btn-know touch-btn ${status === "know" ? "active-know" : ""}" onclick="setWordCheckByIdx('${esc(b.id)}', ${wIdx}, 'know')">
+            ${svgSmile(18)} I know it!
+          </button>
+          <button type="button" class="know-btn btn-new touch-btn ${status === "new" ? "active-new" : ""}" onclick="setWordCheckByIdx('${esc(b.id)}', ${wIdx}, 'new')">
+            ${svgQuest(18)} New word
+          </button>
+        </div>
+      </div>`;
+  }).join("") : `<div style="grid-column:1/-1; text-align:center; padding:32px; background:#fff; border-radius:16px; border:1.5px dashed #CBD5E1; color:#64748B; font-weight:700;">No words marked as "New word (?)" yet! Switch back to "All Words".</div>`;
+
+  return `
+    <div class="wb-toolbar">
+      <div class="legend-inline">
+        <span>Tap 🔊 to hear, or tap <strong>New word</strong> to hear the full meaning!</span>
+      </div>
+      <div class="chip-group">
+        <button type="button" class="filter-chip ${state.wbFilter === "all" ? "active" : ""}" onclick="state.wbFilter='all'; render()">All Words (${b.words.length})</button>
+        <button type="button" class="filter-chip ${state.wbFilter === "new" ? "active" : ""}" onclick="state.wbFilter='new'; render()">New Words Only</button>
+      </div>
+    </div>
+
+    <div class="word-list">${cards}</div>
+
+    <div style="margin-top:20px; display:flex; justify-content:flex-end;">
+      <button type="button" class="cta-btn touch-btn" onclick="switchBookTab('quiz')">Start Vocab Quiz (Q1–Q8) →</button>
+    </div>
+  `;
+}
+
+function renderQuizTab(b, isStory) {
+  const qs = isStory ? b.questions.slice(8) : b.questions.slice(0, 8);
+  const idx = isStory ? state.storyIndex : state.quizIndex;
+  const q = qs[idx];
+  if (!q) return "";
+
+  const ansMap = progress.answers[b.id] || {};
+  const savedRec = ansMap[q.q];
+  const alreadySolved = !!(savedRec && savedRec.solved) || state.solvedCurrent;
+
+  const dotsHtml = qs.map((item, i) => {
+    const done = !!(ansMap[item.q] && ansMap[item.q].solved);
+    const cur = i === idx;
+    return `<button type="button" class="q-dot ${cur ? "current" : ""} ${done ? "done" : ""}" onclick="jumpToQ(${isStory}, ${i})">${done ? "★" : "Q" + item.q}</button>`;
+  }).join("");
+
+  // Student-friendly cues ONLY (no internal E/M/H or Dir/Para tags!)
+  let cueHtml = "";
+  if (q.type === "Opp") cueHtml = `<span class="cue-badge cue-opp">OPPOSITE</span>`;
+  else if (q.type === "Group") cueHtml = `<span class="cue-badge cue-group">NOT IN GROUP</span>`;
+  else if (q.type === "Blank") cueHtml = `<span class="cue-badge cue-blank">FILL IN THE BLANK</span>`;
+  else if (isStory) {
+    const labels = { Cause: "Cause & Effect", Detail: "Key Detail", Feeling: "Character Feeling", Predict: "Predict Next", Craft: "Author's Craft" };
+    cueHtml = `<span class="cue-badge cue-skill">${labels[q.type] || "Story Check"}</span>`;
+  }
+
+  const partLabel = isStory
+    ? `Story Check! (${idx + 1} of ${qs.length})`
+    : (idx < 4 ? `Part 1 (Q1–Q4) &bull; Question ${idx + 1} of 8` : `Part 2 (Q5–Q8) &bull; Question ${idx + 1} of 8`);
+
+  const letters = ["A", "B", "C", "D"];
+  const choicesHtml = q.choices.map((ch, ci) => {
+    const L = letters[ci];
+    const isCorrectAns = L === q.ans;
+    const isWrongTried = state.triedWrongCurrent.includes(L);
+    let cls = "choice-btn touch-btn";
+    if (alreadySolved && isCorrectAns) cls += " correct-pick";
+    else if (isWrongTried) cls += " tried-wrong";
+    return `
+      <button type="button" class="${cls}" id="choice-${L}" onclick="handleChoice('${esc(b.id)}', ${q.q}, '${L}', ${isStory})">
+        <span class="choice-letter">${L}</span>
+        <span>${esc(ch)}</span>
+      </button>`;
+  }).join("");
+
+  let fbHtml = "";
+  if (alreadySolved) {
+    const isLast = idx === qs.length - 1;
+    const nextAction = isLast
+      ? (isStory ? `switchBookTab('summary')` : `switchBookTab('story')`)
+      : `jumpToQ(${isStory}, ${idx + 1})`;
+    const nextLabel = isLast
+      ? (isStory ? "See My Trophy Room →" : "Go to Story Check! →")
+      : "Next Question →";
+    fbHtml = `
+      <div class="feedback-box fb-win">
+        <div>${svgStar(true, 22)} <strong>Awesome job, Lucas / Minjae!</strong> You earned a star for Q${q.q}!</div>
+        <button type="button" class="cta-btn touch-btn" onclick="${nextAction}">${nextLabel}</button>
+      </div>`;
+  } else if (state.hintMsg) {
+    fbHtml = `
+      <div class="feedback-box fb-hint">
+        <div><strong>💡 Hint:</strong> ${esc(state.hintMsg)} <span style="font-weight:600; opacity:0.85;">Try another choice!</span></div>
+      </div>`;
+  }
+
+  return `
+    <div class="quiz-shell">
+      <div class="q-progress-row">
+        <span style="font-size:14px; font-weight:800; color:var(--accent-dark);">${partLabel}</span>
+        <div class="q-dots">${dotsHtml}</div>
+      </div>
+
+      ${cueHtml ? `<div class="q-cue-row">${cueHtml}</div>` : ""}
+      ${q.context ? `<p class="q-context">${safePromptHtml(q.context)}</p>` : ""}
+      <p class="q-prompt">${safePromptHtml(q.prompt)}</p>
+
+      <div class="choices-col">${choicesHtml}</div>
+      ${fbHtml}
+    </div>
+  `;
+}
+
+function jumpToQ(isStory, idx) {
+  if (isStory) state.storyIndex = idx;
+  else state.quizIndex = idx;
+  resetQuestionUI();
+  render();
+}
+
+function handleChoice(bookId, qNum, letter, isStory) {
+  const b = getBookById(bookId);
+  if (!b) return;
+  const q = b.questions.find(item => item.q === qNum);
+  if (!q) return;
+
+  if (!progress.answers[bookId]) progress.answers[bookId] = {};
+  const existing = progress.answers[bookId][qNum];
+  if (existing && existing.solved) return;
+
+  const durationSec = Math.max(1, Math.round((Date.now() - qStartTime) / 1000));
+
+  if (letter === q.ans) {
+    const attempts = state.triedWrongCurrent.length + 1;
+    const firstTryCorrect = attempts === 1;
+    progress.answers[bookId][qNum] = {
+      solved: true,
+      firstTryCorrect,
+      attempts,
+      type: q.type,
+      diff: q.diff || "M",
+      word: q.word,
+      chosenAnswer: letter,
+      ts: new Date().toISOString()
+    };
+    const st = getBookStats(b);
+    if (st.solved >= st.qTotal && !progress.completedAt[bookId]) {
+      progress.completedAt[bookId] = new Date().toISOString().slice(0, 10);
+    }
+    saveProgress();
+    state.solvedCurrent = true;
+    state.hintMsg = "";
+
+    // Enqueue Daily Why News–compatible batch log for Google Sheets!
+    enqueueLog({
+      timestamp: new Date().toISOString(),
+      vol: bookVolLabel(b),
+      question: "Q" + q.q,
+      word: q.word,
+      type: q.type,
+      firstTryCorrect,
+      retries: Math.max(0, attempts - 1),
+      chosenAnswer: letter,
+      correctAnswer: q.ans,
+      durationSec
+    });
+    render();
+  } else {
+    if (!state.triedWrongCurrent.includes(letter)) {
+      state.triedWrongCurrent.push(letter);
+    }
+    const wbEntry = b.words.find(w => w.word.toLowerCase() === String(q.word || "").toLowerCase());
+    state.hintMsg = q.hint || (wbEntry ? `"${wbEntry.word}" means: ${wbEntry.meaning}` : "Read the story clue carefully and try again!");
+    render();
+    const btn = document.getElementById("choice-" + letter);
+    if (btn) btn.classList.add("wiggle");
+  }
+}
+
+function renderStoryTab(b) {
+  const quizPart = renderQuizTab(b, true);
+  const ret = progress.retell[b.id] || { notes: ["", "", ""], toldOutLoud: false };
+  const steps = ["1. First", "2. Next", "3. Last"];
+
+  const retellCards = steps.map((label, i) => `
+    <div class="retell-card">
+      <span class="retell-step-badge">${label}</span>
+      <div class="retell-prompt">${esc((b.retell && b.retell[i]) || "Tell what happened!")}</div>
+      <textarea class="retell-input" placeholder="Optional: write a short phrase..." oninput="updateRetellNote('${esc(b.id)}', ${i}, this.value)">${esc((ret.notes && ret.notes[i]) || "")}</textarea>
+    </div>
+  `).join("");
+
+  return `
+    ${quizPart}
+    <div class="retell-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="margin:0; font-size:19px; color:#0F172A;">Quick Retell: Tell the Story in 3 Steps!</h2>
+          <p style="margin:3px 0 0 0; font-size:14px; color:#475569;">Tell Mom or Dad out loud (or type a few short words) to earn a Retell Trophy Star!</p>
+        </div>
+        <button type="button" class="cta-btn touch-btn" style="background:${ret.toldOutLoud ? "#059669" : "var(--accent)"}" onclick="toggleRetellDone('${esc(b.id)}')">
+          ${svgStar(ret.toldOutLoud, 19)} ${ret.toldOutLoud ? "Retell Done! ★" : "I Told Mom / Dad Out Loud!"}
+        </button>
+      </div>
+      <div class="retell-grid">${retellCards}</div>
+    </div>
+  `;
+}
+
+function updateRetellNote(bookId, idx, val) {
+  if (!progress.retell[bookId]) progress.retell[bookId] = { notes: ["", "", ""], toldOutLoud: false };
+  progress.retell[bookId].notes[idx] = val;
+  saveProgress();
+}
+
+function toggleRetellDone(bookId) {
+  const b = getBookById(bookId);
+  if (!progress.retell[bookId]) progress.retell[bookId] = { notes: ["", "", ""], toldOutLoud: false };
+  progress.retell[bookId].toldOutLoud = !progress.retell[bookId].toldOutLoud;
+  saveProgress();
+  if (b) {
+    enqueueLog({
+      timestamp: new Date().toISOString(),
+      vol: bookVolLabel(b),
+      question: "RETELL",
+      word: "Quick Retell",
+      type: "Retell",
+      firstTryCorrect: progress.retell[bookId].toldOutLoud,
+      retries: 0,
+      chosenAnswer: progress.retell[bookId].toldOutLoud ? "done" : "undone",
+      correctAnswer: "done",
+      durationSec: 0
+    }, 500);
+  }
+  if (progress.retell[bookId].toldOutLoud) showToast("Awesome retelling! Bonus star earned ★");
+  render();
+}
+
+function renderBookSummaryTab(b) {
+  const st = getBookStats(b);
+  const all = getAllBooks().sort((x, y) => (x.num || 0) - (y.num || 0));
+  const curPos = all.findIndex(x => x.id === b.id);
+  const nextBook = curPos >= 0 && curPos + 1 < all.length ? all[curPos + 1] : null;
+  const starRow = Array.from({ length: st.qTotal }, (_, i) => svgStar(i < st.solved, 28)).join(" ");
+
+  return `
+    <div class="quiz-shell" style="text-align:center; padding:32px 24px;">
+      <div style="margin-bottom:12px;">${svgStar(true, 54)}</div>
+      <h2 style="font-size:26px; margin:0 0 6px 0; color:#0F172A;">
+        ${st.solved >= st.qTotal ? "Super Reader, Lucas / Minjae!" : "Great Progress!"}
+      </h2>
+      <p style="font-size:16px; color:#475569; margin:0 0 16px 0;">
+        <strong>${esc(b.title)}</strong> &bull; ATOS ${esc(b.atos)}
+      </p>
+      <div style="margin-bottom:18px;">${starRow}</div>
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-bottom:24px;">
+        <div class="pill pill-soft" style="font-size:14px; padding:8px 14px;">Quiz Stars: ${st.solved} / ${st.qTotal}</div>
+        <div class="pill pill-soft" style="font-size:14px; padding:8px 14px;">Words I Know: ${st.knowCount} / ${b.words.length}</div>
+        <div class="pill pill-soft" style="font-size:14px; padding:8px 14px;">Quick Retell: ${st.retellDone ? "Completed ★" : "Not yet"}</div>
+      </div>
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <button type="button" class="cta-secondary touch-btn" onclick="goHome()">← Back to Bookshelf</button>
+        ${nextBook ? `<button type="button" class="cta-btn touch-btn" onclick="openBook('${esc(nextBook.id)}')">Next Book: ${esc(nextBook.title)} →</button>` : ""}
+      </div>
+    </div>
+  `;
+}
+
+// ========================
+// 9. WORD GAMES (DYNAMICALLY PULLS FROM ALL BOOKS INCLUDING NEWLY ADDED!)
+// ========================
+function getAllWordsPool(onlyNew=false) {
+  const pool = [];
+  getAllBooks().forEach(b => {
+    b.words.forEach((w, wIdx) => {
+      const status = getWordStatus(b.id, w.word) || "";
+      if (!onlyNew || status === "new") {
+        pool.push({ ...w, bookId: b.id, bookTitle: b.title, wordIdx: wIdx, status });
+      }
+    });
+  });
+  return pool;
+}
+
+function initGameIfNeeded() {
+  if (!state.matchState) startNewMatchGame();
+  if (!state.netState) startNewNetworkGame();
+}
+
+function startNewMatchGame() {
+  const pool = getAllWordsPool(false);
+  const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, 6);
+  state.matchState = {
+    words: shuffled.map((w, i) => ({ id: i, text: w.word, pos: w.pos })),
+    defs: shuffled.map((w, i) => ({ id: i, text: w.meaning })).sort(() => Math.random() - 0.5),
+    selectedWord: null,
+    matched: []
+  };
+}
+
+function startNewNetworkGame() {
+  const qs = [];
+  getAllBooks().forEach(b => {
+    b.questions.forEach(q => {
+      if (["Opp", "Shades", "Group", "Syn*", "Blank"].includes(q.type)) {
+        qs.push({ ...q, bookTitle: b.title });
+      }
+    });
+  });
+  const picked = qs.sort(() => Math.random() - 0.5).slice(0, 5);
+  state.netState = { qs: picked, idx: 0, wrong: [], solved: false, hint: "" };
+}
+
+function speakCurrentFlashcard() {
+  const newPool = getAllWordsPool(true);
+  const deck = newPool.length ? newPool : getAllWordsPool(false);
+  const card = deck[state.fcIndex];
+  if (card) speakWordExplanation(card);
+}
+
+function markCurrentFlashcardKnown() {
+  const newPool = getAllWordsPool(true);
+  const deck = newPool.length ? newPool : getAllWordsPool(false);
+  const card = deck[state.fcIndex];
+  if (!card) return;
+  setWordCheckByIdx(card.bookId, card.wordIdx, "know");
+  state.fcFlipped = false;
+  showToast("Moved to I know it! ☺");
+}
+
+function renderGamesView() {
+  const newPool = getAllWordsPool(true);
+  const allPool = getAllWordsPool(false);
+  if (!allPool.length) return `<p>No words loaded yet.</p>`;
+
+  let body = "";
+  if (state.gameTab === "flashcards") {
+    const deck = newPool.length ? newPool : allPool;
+    if (state.fcIndex >= deck.length) state.fcIndex = 0;
+    const card = deck[state.fcIndex];
+    body = `
+      <div style="text-align:center; margin-bottom:12px; color:#475569; font-weight:700; font-size:14.5px;">
+        ${newPool.length ? `Showing your ${newPool.length} "New word (?)" cards across all books!` : `No "?" words marked yet — reviewing all ${allPool.length} words!`}
+        &nbsp; (${state.fcIndex + 1} / ${deck.length})
+      </div>
+      <div class="flashcard" onclick="state.fcFlipped=!state.fcFlipped; render()">
+        <span class="pill pill-soft" style="border-color:#BFDBFE; color:#1E40AF;">${esc(card.bookTitle)}</span>
+        <div style="font-size:36px; font-weight:900; color:#0F172A;">${esc(card.word)} ${card.pos ? `<span style="font-size:18px; color:#2563EB;">(${esc(card.pos)})</span>` : ""}</div>
+        ${state.fcFlipped
+          ? `<div style="font-size:20px; color:#1E293B; max-width:500px;">${esc(card.meaning)}</div>
+             ${card.hint ? `<div class="wc-hint" style="font-size:14.5px;">${esc(card.hint)}</div>` : ""}`
+          : `<div style="font-size:15px; color:#64748B; font-weight:700;">Tap card to flip and see the meaning!</div>`}
+      </div>
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:16px;">
+        <button type="button" class="cta-secondary touch-btn" onclick="speakCurrentFlashcard()">${svgSpeaker(18)} 설명 듣기</button>
+        <button type="button" class="cta-secondary touch-btn" onclick="state.fcIndex=(state.fcIndex-1+${deck.length})%${deck.length}; state.fcFlipped=false; render()">← Prev</button>
+        ${card.status === "new" ? `<button type="button" class="cta-btn touch-btn" style="background:#059669;" onclick="markCurrentFlashcardKnown()">Now I know it! ☺</button>` : ""}
+        <button type="button" class="cta-btn touch-btn" onclick="state.fcIndex=(state.fcIndex+1)%${deck.length}; state.fcFlipped=false; render()">Next Card →</button>
+      </div>`;
+  } else if (state.gameTab === "match") {
+    const ms = state.matchState;
+    const done = ms.matched.length === ms.words.length;
+    body = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+        <div style="font-size:16px; font-weight:800; color:#0F172A;">Match 6 Words from Your Books (${ms.matched.length} / ${ms.words.length})</div>
+        <button type="button" class="cta-secondary touch-btn" onclick="startNewMatchGame(); render()">↻ New 6 Words</button>
+      </div>
+      ${done ? `<div class="feedback-box fb-win" style="margin-bottom:14px;"><div>${svgStar(true, 22)} All matched! Great memory!</div><button type="button" class="cta-btn touch-btn" onclick="startNewMatchGame(); render()">Play Another Round →</button></div>` : ""}
+      <div class="match-grid">
+        <div class="match-col">
+          ${ms.words.map(w => `
+            <button type="button" class="match-btn touch-btn ${ms.selectedWord === w.id ? "selected" : ""} ${ms.matched.includes(w.id) ? "matched" : ""}" onclick="pickMatchWord(${w.id})">
+              ${esc(w.text)} ${w.pos ? `<span style="font-size:13px; color:#64748B;">(${esc(w.pos)})</span>` : ""}
+            </button>`).join("")}
+        </div>
+        <div class="match-col">
+          ${ms.defs.map(d => `
+            <button type="button" class="match-btn touch-btn ${ms.matched.includes(d.id) ? "matched" : ""}" style="font-weight:600; font-size:15.5px;" onclick="pickMatchDef(${d.id})">
+              ${esc(d.text)}
+            </button>`).join("")}
+        </div>
+      </div>`;
+  } else {
+    const ns = state.netState;
+    const q = ns.qs[ns.idx];
+    const letters = ["A", "B", "C", "D"];
+    const finished = !q || ns.idx >= ns.qs.length;
+    body = finished ? `
+      <div class="quiz-shell" style="text-align:center;">
+        <div style="margin-bottom:10px;">${svgStar(true, 48)}</div>
+        <h2 style="margin:0 0 8px 0;">Word Network Challenge Complete!</h2>
+        <p style="color:#475569; margin:0 0 18px 0;">You practiced 5 mixed SR 2.7+ questions across all your books!</p>
+        <button type="button" class="cta-btn touch-btn" onclick="startNewNetworkGame(); render()">Play 5 New Questions →</button>
+      </div>` : `
+      <div class="quiz-shell">
+        <div class="q-progress-row">
+          <span style="font-weight:800; color:#1E40AF;">Word Network Mix &bull; ${ns.idx + 1} / ${ns.qs.length}</span>
+          <span class="pill pill-soft">${esc(q.bookTitle)}</span>
+        </div>
+        <div class="q-cue-row">
+          ${q.type === "Opp" ? '<span class="cue-badge cue-opp">OPPOSITE</span>' : ""}
+          ${q.type === "Group" ? '<span class="cue-badge cue-group">NOT IN GROUP</span>' : ""}
+          ${q.type === "Blank" ? '<span class="cue-badge cue-blank">FILL IN THE BLANK</span>' : ""}
+          ${q.type === "Syn*" ? '<span class="cue-badge cue-skill">SYNONYM</span>' : ""}
+          ${q.type === "Shades" ? '<span class="cue-badge cue-skill">SHADES OF MEANING</span>' : ""}
+        </div>
+        ${q.context ? `<p class="q-context">${safePromptHtml(q.context)}</p>` : ""}
+        <p class="q-prompt">${safePromptHtml(q.prompt)}</p>
+        <div class="choices-col">
+          ${q.choices.map((ch, ci) => {
+            const L = letters[ci];
+            let cls = "choice-btn touch-btn";
+            if (ns.solved && L === q.ans) cls += " correct-pick";
+            else if (ns.wrong.includes(L)) cls += " tried-wrong";
+            return `<button type="button" class="${cls}" onclick="pickNetworkAns('${L}')"><span class="choice-letter">${L}</span><span>${esc(ch)}</span></button>`;
+          }).join("")}
+        </div>
+        ${ns.solved
+          ? `<div class="feedback-box fb-win"><div>${svgStar(true, 20)} Great thinking!</div><button type="button" class="cta-btn touch-btn" onclick="nextNetworkQ()">Next →</button></div>`
+          : (ns.hint ? `<div class="feedback-box fb-hint"><div><strong>💡 Hint:</strong> ${esc(ns.hint)} Try again!</div></div>` : "")}
+      </div>`;
+  }
+
+  return `
+    <div class="game-tabs">
+      <button type="button" class="filter-chip ${state.gameTab === "flashcards" ? "active" : ""}" onclick="state.gameTab='flashcards'; state.fcFlipped=false; render()">${svgQuest(15, "#D97706")} New Words Flashcards</button>
+      <button type="button" class="filter-chip ${state.gameTab === "match" ? "active" : ""}" onclick="state.gameTab='match'; initGameIfNeeded(); render()">Word Match (6 Pairs)</button>
+      <button type="button" class="filter-chip ${state.gameTab === "network" ? "active" : ""}" onclick="state.gameTab='network'; initGameIfNeeded(); render()">SR Word Network Mix (5 Qs)</button>
+    </div>
+    ${body}
+  `;
+}
+
+function pickMatchWord(id) {
+  const item = state.matchState && state.matchState.words.find(w => w.id === id);
+  if (item) speakEnglish(item.text);
+  state.matchState.selectedWord = id;
+  render();
+}
+function pickMatchDef(id) {
+  const ms = state.matchState;
+  if (ms.selectedWord === null) { showToast("Tap a word on the left first!"); return; }
+  if (ms.selectedWord === id) {
+    ms.matched.push(id);
+    ms.selectedWord = null;
+    showToast("Match! ★");
+  } else {
+    showToast("Almost! Try another meaning.");
+  }
+  render();
+}
+function pickNetworkAns(L) {
+  const ns = state.netState;
+  if (ns.solved) return;
+  const q = ns.qs[ns.idx];
+  if (L === q.ans) { ns.solved = true; ns.hint = ""; }
+  else {
+    if (!ns.wrong.includes(L)) ns.wrong.push(L);
+    ns.hint = q.hint || "Read the clue carefully and try another choice!";
+  }
+  render();
+}
+function nextNetworkQ() {
+  state.netState.idx++;
+  state.netState.wrong = [];
+  state.netState.solved = false;
+  state.netState.hint = "";
+  render();
+}
+
+// ========================
+// 10. READING LOG VIEW
+// ========================
+function renderReadingLogView() {
+  const all = getAllBooks().sort((a, b) => (a.num || 0) - (b.num || 0));
+  const rows = all.map(b => {
+    const st = getBookStats(b);
+    const dt = progress.completedAt[b.id] || "—";
+    return `
+      <tr style="cursor:pointer" onclick="openBook('${esc(b.id)}')">
+        <td style="font-weight:800; color:#2563EB;">${String(b.num).padStart(2, "0")}</td>
+        <td style="font-weight:700;">${esc(b.title)} ${b._source !== "builtin" ? '<span class="pill pill-new" style="font-size:10px; padding:2px 6px;">ADDED</span>' : ""}</td>
+        <td style="color:#475569;">${esc(b.author || "—")}</td>
+        <td style="font-weight:700;">${esc(b.atos)}</td>
+        <td>${esc(b.quizNum || "—")}</td>
+        <td>${esc(dt)}</td>
+        <td style="font-weight:800; color:${st.solved >= st.qTotal ? "#047857" : "#475569"};">${st.solved} / ${st.qTotal} ${st.retellDone ? "★" : ""}</td>
+      </tr>`;
+  }).join("");
+
+  return `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <div>
+        <h2 style="margin:0; font-size:22px; color:#0F172A;">Lucas / Minjae's Reading Log</h2>
+        <p style="margin:2px 0 0 0; font-size:14px; color:#64748B;">Automatically updates every time you finish a book or add a new book!</p>
+      </div>
+      <button type="button" class="cta-secondary touch-btn" onclick="guardedOpenParentModal('add')">🔒 + Add New Book</button>
+    </div>
+    <div class="log-wrap">
+      <table class="data-tbl">
+        <thead>
+          <tr><th>#</th><th>Book Title</th><th>Author</th><th>ATOS</th><th>Quiz #</th><th>Completed</th><th>Stars</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ========================
+// 11. PARENT HUB (4-DIGIT PIN + ANALYTICS + ADD BOOKS + SHEETS SYNC)
+// ========================
+function guardedOpenParentModal(tab="analytics") {
+  const savedPin = localStorage.getItem(STORAGE_KEYS.PARENT_PIN) || DEFAULT_PARENT_PIN;
+  const input = window.prompt("어머님 PIN(4자리)을 입력하세요.");
+  if (input === null) return;
+  if (input.trim() !== savedPin) {
+    showToast("PIN이 일치하지 않습니다.");
+    return;
+  }
+  openParentModal(tab);
+}
+
+function openParentModal(tab="analytics") {
+  hideModal("reset-confirm-modal");
+  state.parentTab = tab;
+  showModal("parent-modal");
+  switchParentTab(tab);
+}
+
+function closeParentModal() {
+  hideModal("reset-confirm-modal");
+  hideModal("parent-modal");
+}
+
+function switchParentTab(tab) {
+  state.parentTab = tab;
+  ["analytics", "add", "sync"].forEach(t => {
+    const el = document.getElementById("mtab-" + t);
+    if (el) el.classList.toggle("active", t === tab);
+  });
+  const body = document.getElementById("parent-modal-body");
+  if (tab === "analytics") body.innerHTML = renderParentAnalytics();
+  else if (tab === "add") body.innerHTML = renderParentAddBooks();
+  else body.innerHTML = renderParentSync();
+}
+
+function renderParentAnalytics() {
+  const all = getAllBooks();
+  let totalSolved = 0, totalFirst = 0, completedBooks = 0;
+  const bySkill = {};
+  const newWordsByBook = [];
+
+  all.forEach(b => {
+    const st = getBookStats(b);
+    if (st.status === "done") completedBooks++;
+    const ans = progress.answers[b.id] || {};
+    b.questions.forEach(q => {
+      const rec = ans[q.q];
+      if (rec && rec.solved) {
+        totalSolved++;
+        if (rec.firstTryCorrect) totalFirst++;
+        const grp = ["Cause", "Detail", "Feeling", "Predict", "Craft"].includes(q.type) ? "Story Check(독해)"
+                  : (["Opp", "Shades", "Group"].includes(q.type) ? "단어 관계(Opp/Shades)" : q.type);
+        if (!bySkill[grp]) bySkill[grp] = { total: 0, first: 0 };
+        bySkill[grp].total++;
+        if (rec.firstTryCorrect) bySkill[grp].first++;
+      }
+    });
+    const nw = b.words.filter(w => getWordStatus(b.id, w.word) === "new").map(w => w.word);
+    if (nw.length) newWordsByBook.push({ title: b.title, words: nw });
+  });
+
+  const acc = totalSolved ? Math.round((totalFirst / totalSolved) * 100) : 0;
+  const skillOrder = ["Dir", "Blank", "Para", "Inf", "Syn*", "단어 관계(Opp/Shades)", "Story Check(독해)"];
+  const skillNames = {
+    "Dir": "Direct (뜻 그대로)",
+    "Blank": "Blank (문맥 빈칸)",
+    "Para": "Paraphrase (바꿔 말하기)",
+    "Inf": "Inference (문맥 추론)",
+    "Syn*": "Syn* (G2-G3 동의어)",
+    "단어 관계(Opp/Shades)": "반의어·관계·범주",
+    "Story Check(독해)": "Story Check (독해)"
+  };
+  const barsHtml = skillOrder.map(k => {
+    const d = bySkill[k] || { total: 0, first: 0 };
+    const pct = d.total ? Math.round((d.first / d.total) * 100) : 0;
+    return `
+      <div class="skill-bar-row">
+        <div class="skill-bar-lbl">${skillNames[k]}</div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" style="width:${pct}%"></div></div>
+        <div class="skill-bar-pct">${d.total ? `${pct}% (${d.first}/${d.total})` : "미풀이"}</div>
+      </div>`;
+  }).join("");
+
+  return `
+    <div class="stats-grid" style="margin-bottom:14px;">
+      <div class="stat-card"><div class="stat-label">등록된 전체 책</div><div class="stat-val">${all.length}권</div></div>
+      <div class="stat-card"><div class="stat-label">완료한 책</div><div class="stat-val" style="color:#047857;">${completedBooks}권</div></div>
+      <div class="stat-card"><div class="stat-label">누적 푼 문제</div><div class="stat-val">${totalSolved}문항</div></div>
+      <div class="stat-card"><div class="stat-label">첫 시도 정답률</div><div class="stat-val" style="color:#2563EB;">${totalSolved ? acc + "%" : "—"}</div></div>
+    </div>
+
+    <div class="p-card">
+      <h3>SR / AR 유형별 첫 시도 정답률 (힌트 없이 한 번에 맞힌 비율)</h3>
+      <p>민재 화면에는 틀려도 X 표시 없이 힌트 후 별을 주지만, 여기와 Google Sheets에는 실제로 어떤 유형에서 힌트가 필요했는지 조용히 집계됩니다.</p>
+      ${barsHtml}
+    </div>
+
+    <div class="p-card">
+      <h3>민재가 'New word (?)'로 체크한 단어 모아보기</h3>
+      ${newWordsByBook.length
+        ? newWordsByBook.map(item => `<div style="margin-bottom:6px; font-size:13.5px;"><strong>${esc(item.title)}:</strong> <span style="color:#B45309; font-weight:700;">${esc(item.words.join(", "))}</span></div>`).join("")
+        : '<p style="margin:0;">아직 ?로 체크된 단어가 없습니다. 민재가 단어장에서 New word 버튼을 누르면 설명이 자동 재생되고 여기에 모입니다.</p>'}
+    </div>
+  `;
+}
+
+// Gemini v5 JSON Prompt Template for 1-click Copy!
+const GEMINI_V5_JSON_PROMPT = `아래 책 표지(또는 책 제목)를 바탕으로 Storybook Reader 앱(GitHub Pages)에 바로 추가할 JSON 배열을 만들어 줘. (lucas-minjae-vocab-quiz-v5 SR 2.7+ 규칙 준수)
+
+[필수 규칙]
+1. 각 책당 8단어: 기초 Tier 1 단어 제외, Tier 2 범용 어휘 최소 5개 + 다의어/구동사 1~2개 포함. 각 단어에 pos(품사), 쉬운 G1-G2 영영 meaning, 3~5개 핵심 단어에 짧은 hint("Opp: ...", "Also: ...", "Like: ...", "Stronger: ...") 포함.
+2. 각 책당 10문항(Q1~Q8 어휘 + Q9~Q10 Story Check 독해):
+   - Q1~Q8: Direct 2~3개 + 응용 5~6개(문맥 빈칸 Blank 1~2개 필수, 빈칸 문장에 정답 단어 노출 금지 / Opp 또는 Shades 또는 Group 1개 / 쉬운 G2-G3 경계 Syn* 0~2개). 모든 보기 쉬운 G1-G2 어휘 + 정교한 문맥 함정 오답.
+   - Q9~Q10: Cause, Detail, Feeling, Predict, Craft 중 2개 선택.
+   - 정답(A~D)은 10문항에 각 최소 1회 이상 자연 랜덤 배치, 3연속 동일 정답 금지.
+   - 모든 문항에 틀렸을 때 보여줄 짧은 영어 hint 포함.
+3. retell 배열: First / Next / Last 안내 질문 3개.
+4. 출력은 설명 없이 아래 형식의 순수 JSON 배열 코드블록만 출력해 줘:
+
+[
+  {
+    "id": "book-14-short-slug",
+    "num": 14,
+    "theme": "sky",
+    "atos": 2.5,
+    "quizNum": "12345",
+    "title": "Book Title",
+    "author": "Author Name",
+    "series": "Series Name",
+    "intro": "One friendly G1-G2 intro sentence.",
+    "words": [
+      { "word": "example", "pos": "v.", "meaning": "easy G1-G2 English meaning", "hint": "Opp: ..." }
+    ],
+    "questions": [
+      { "q": 1, "word": "example", "type": "Dir", "diff": "E", "context": "Story sentence with <u>example</u>.", "prompt": "What does <u>example</u> mean?", "choices": ["A","B","C","D"], "ans": "A", "hint": "Short friendly English hint." }
+    ],
+    "retell": ["First question?", "Next question?", "Last question?"]
+  }
+]`;
+
+function copyGeminiPrompt() {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(GEMINI_V5_JSON_PROMPT).then(() => showToast("Gemini v5 JSON 프롬프트가 복사되었습니다!"));
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = GEMINI_V5_JSON_PROMPT;
+    document.body.appendChild(ta); ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast("Gemini v5 JSON 프롬프트가 복사되었습니다!");
+  }
+}
+
+function normalizeBook(raw, fallbackNum) {
+  if (!raw || !raw.title || !Array.isArray(raw.words) || !Array.isArray(raw.questions)) return null;
+  const themes = ["sky", "peach", "mint", "lavender"];
+  const num = Number(raw.num) || fallbackNum || 1;
+  const slug = String(raw.title).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24);
+  return {
+    id: String(raw.id || `book-${num}-${slug || Date.now()}`).replace(/[^a-zA-Z0-9_-]/g, "-"),
+    num,
+    theme: themes.includes(raw.theme) ? raw.theme : themes[(num - 1) % 4],
+    atos: raw.atos !== undefined && raw.atos !== "" ? Number(raw.atos) : 2.5,
+    quizNum: String(raw.quizNum || ""),
+    title: String(raw.title).trim(),
+    author: String(raw.author || "").trim(),
+    series: String(raw.series || "").trim(),
+    intro: String(raw.intro || "Read each new word aloud and have fun with the story quiz!").trim(),
+    image: raw.image || "",
+    words: raw.words.map(w => ({
+      word: String(w.word || "").trim(),
+      pos: String(w.pos || "").trim(),
+      meaning: String(w.meaning || "").trim(),
+      hint: String(w.hint || "").trim()
+    })).filter(w => w.word && w.meaning),
+    questions: raw.questions.map((q, i) => ({
+      q: Number(q.q) || (i + 1),
+      word: String(q.word || "").trim(),
+      type: String(q.type || "Dir").trim(),
+      diff: String(q.diff || "M").trim(),
+      context: String(q.context || "").trim(),
+      prompt: String(q.prompt || "").trim(),
+      choices: Array.isArray(q.choices) ? q.choices.map(c => String(c)) : ["A", "B", "C", "D"],
+      ans: String(q.ans || "A").trim().toUpperCase(),
+      hint: String(q.hint || "").trim()
+    })),
+    retell: Array.isArray(raw.retell) && raw.retell.length === 3
+      ? raw.retell.map(x => String(x))
+      : ["What happened first?", "What happened next?", "How did the story end?"]
+  };
+}
+
+function importBooksFromText(rawText) {
+  try {
+    const cleaned = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "").trim();
+    const parsed = JSON.parse(cleaned);
+    const list = Array.isArray(parsed) ? parsed : (parsed.books ? parsed.books : [parsed]);
+    let added = 0, updated = 0;
+    const baseMaxNum = getAllBooks().reduce((m, b) => Math.max(m, Number(b.num) || 0), 0);
+    let nextNum = baseMaxNum + 1;
+
+    list.forEach(item => {
+      const nb = normalizeBook(item, nextNum);
+      if (!nb || nb.words.length < 1 || nb.questions.length < 1) return;
+      const idx = customBooks.findIndex(cb => cb.id === nb.id);
+      if (idx >= 0) {
+        customBooks[idx] = nb;
+        updated++;
+      } else {
+        customBooks.push(nb);
+        added++;
+        nextNum = Math.max(nextNum + 1, (nb.num || 0) + 1);
+      }
+    });
+    if (added + updated === 0) {
+      showToast("유효한 책 데이터가 없습니다. JSON 형식을 확인해 주세요.");
+      return;
+    }
+    if (saveCustomBooks()) {
+      showToast(`성공! 새 책 ${added}권 추가${updated ? `, ${updated}권 업데이트` : ""} 완료!`);
+      switchParentTab("add");
+      render();
+    }
+  } catch (e) {
+    showToast("JSON 문법 오류: 괄호나 쉼표를 확인해 주세요.");
+  }
+}
+
+function importBooksFromFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const ta = document.getElementById("json-import-area");
+    if (ta) ta.value = reader.result;
+    importBooksFromText(reader.result);
+  };
+  reader.readAsText(file);
+  input.value = "";
+}
+
+function addSampleBarnStorm() {
+  if (!SAMPLE_NEW_BOOK.length) { showToast("샘플 데이터가 없습니다."); return; }
+  importBooksFromText(JSON.stringify(SAMPLE_NEW_BOOK));
+}
+
+function deleteCustomBook(bookId) {
+  if (!window.confirm("추가한 이 책을 책장에서 삭제할까요?")) return;
+  customBooks = customBooks.filter(b => b.id !== bookId);
+  saveCustomBooks();
+  if (state.activeBookId === bookId) state.mainView = "shelf";
+  showToast("추가된 책이 삭제되었습니다.");
+  switchParentTab("add");
+  render();
+}
+
+function attachCoverToCustomBook(bookId, input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 240;
+      let w = img.width, h = img.height;
+      if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+      else if (h >= w && h > max) { w = Math.round(w * max / h); h = max; }
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      const dataUrl = c.toDataURL("image/jpeg", 0.78);
+      const idx = customBooks.findIndex(b => b.id === bookId);
+      if (idx >= 0) {
+        customBooks[idx].image = dataUrl;
+        if (saveCustomBooks()) {
+          showToast("표지 이미지가 저장되었습니다!");
+          switchParentTab("add");
+          render();
+        }
+      }
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// One-click GitHub export: full books-data.js (replaces books-data.js directly!)
+function exportFullBooksDataJs() {
+  const cleanAll = getAllBooks()
+    .sort((a, b) => (a.num || 0) - (b.num || 0))
+    .map(({ _source, ...rest }) => rest);
+  const content =
+    "// Storybook Reader — Books Data Catalog (Updated " + new Date().toISOString().slice(0, 10) + ")\n" +
+    "window.ALL_BOOKS = " + JSON.stringify(cleanAll) + ";\n\n" +
+    "window.SAMPLE_NEW_BOOK = " + JSON.stringify(SAMPLE_NEW_BOOK) + ";\n";
+  downloadFile("books-data.js", content, "application/javascript;charset=utf-8");
+  showToast(`books-data.js (${cleanAll.length}권 통합) 다운로드 완료! GitHub에 덮어쓰기 업로드하세요.`);
+}
+
+// One-click GitHub export: books-extra.js (only newly added books)
+function exportExtraBooksJs() {
+  if (!customBooks.length) { showToast("내보낼 추가 책이 아직 없습니다."); return; }
+  const content =
+    "// Storybook Reader — Extra Books (Updated " + new Date().toISOString().slice(0, 10) + ")\n" +
+    "window.EXTRA_BOOKS = " + JSON.stringify(customBooks, null, 2) + ";\n";
+  downloadFile("books-extra.js", content, "application/javascript;charset=utf-8");
+  showToast(`books-extra.js (${customBooks.length}권) 다운로드 완료! GitHub에 올리면 모든 기기에 반영됩니다.`);
+}
+
+function renderParentAddBooks() {
+  const addedList = customBooks.length ? customBooks.map(b => `
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; background:#fff; border:1px solid #E2E8F0; border-radius:12px; margin-bottom:8px; flex-wrap:wrap;">
+      <div>
+        <strong style="color:#0F172A;">${bookVolLabel(b)}. ${esc(b.title)}</strong>
+        <span style="font-size:12.5px; color:#64748B;">(ATOS ${esc(b.atos)} · ${b.words.length}단어 · ${b.questions.length}문항)</span>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <label class="cta-secondary" style="padding:6px 10px; min-height:36px; font-size:12px; cursor:pointer;">
+          🖼️ 표지 넣기
+          <input type="file" accept="image/*" style="display:none" onchange="attachCoverToCustomBook('${esc(b.id)}', this)" />
+        </label>
+        <button type="button" class="cta-secondary" style="padding:6px 10px; min-height:36px; font-size:12px; color:#BE123C;" onclick="deleteCustomBook('${esc(b.id)}')">삭제</button>
+      </div>
+    </div>
+  `).join("") : '<p style="margin:0; font-size:13px; color:#64748B;">이 기기에서 추가로 붙여넣은 책이 아직 없습니다. 아래 버튼으로 체험 추가하거나 Gemini JSON을 붙여넣어 보세요.</p>';
+
+  return `
+    <div class="p-card" style="background:#EFF6FF; border-color:#BFDBFE;">
+      <h3>✨ 새 책 추가 &amp; GitHub 반영 (index.html 수정 불필요!)</h3>
+      <p><strong>1단계:</strong> <strong>[Gemini v5 JSON 프롬프트 복사]</strong>를 눌러 Gemini에 새 책 표지 사진과 함께 붙여넣으세요.<br>
+         <strong>2단계:</strong> 받은 JSON을 아래에 붙여넣어 이 기기에서 바로 확인하고, 표지 사진도 붙일 수 있습니다.<br>
+         <strong>3단계:</strong> <strong>[📦 books-data.js 내보내기]</strong>를 눌러 GitHub 저장소의 <code>books-data.js</code>에 덮어쓰기 업로드하면 아이패드·PC 모든 기기에 영구 반영됩니다!</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="cta-btn touch-btn" style="font-size:13.5px; padding:10px 15px;" onclick="copyGeminiPrompt()">📋 Gemini v5 JSON 프롬프트 복사</button>
+        <button type="button" class="cta-secondary touch-btn" style="font-size:13.5px; padding:10px 14px;" onclick="addSampleBarnStorm()">⚡ 샘플 14권(Barn Storm) 체험 추가</button>
+        <label class="cta-secondary touch-btn" style="font-size:13.5px; padding:10px 14px; cursor:pointer;">
+          📂 .json 파일 불러오기
+          <input type="file" accept=".json,application/json" style="display:none" onchange="importBooksFromFile(this)" />
+        </label>
+      </div>
+    </div>
+
+    <div class="p-card">
+      <h3>JSON 붙여넣기 (여러 권 한꺼번에 추가 가능)</h3>
+      <textarea id="json-import-area" class="json-area" placeholder="Gemini가 출력한 JSON 배열 [ { ... } ] 을 그대로 붙여넣으세요 (```json 코드블록 채로 붙여넣어도 자동 인식됩니다)."></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+        <button type="button" class="cta-secondary touch-btn" onclick="document.getElementById('json-import-area').value=''">지우기</button>
+        <button type="button" class="cta-btn touch-btn" style="font-size:14px; padding:10px 18px;" onclick="importBooksFromText(document.getElementById('json-import-area').value)">✅ 검증 후 책장에 추가</button>
+      </div>
+    </div>
+
+    <div class="p-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <h3 style="margin:0;">GitHub 업로드용 데이터 내보내기 (추가 책 ${customBooks.length}권)</h3>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="cta-btn touch-btn" style="padding:8px 13px; min-height:38px; font-size:12.5px;" onclick="exportFullBooksDataJs()">📦 books-data.js 내보내기 (전체 통합)</button>
+          <button type="button" class="cta-secondary touch-btn" style="padding:8px 12px; min-height:38px; font-size:12.5px;" onclick="exportExtraBooksJs()">📄 books-extra.js 내보내기 (추가분만)</button>
+        </div>
+      </div>
+      ${addedList}
+    </div>
+  `;
+}
+
+function renderParentSync() {
+  const lastSync = localStorage.getItem(STORAGE_KEYS.SYNC) || "없음";
+  const curPin = localStorage.getItem(STORAGE_KEYS.PARENT_PIN) || DEFAULT_PARENT_PIN;
+  const connected = isWebhookConfigured(webhookUrl);
+  const all = getAllBooks().sort((a, b) => (a.num || 0) - (b.num || 0));
+
+  return `
+    <div class="p-card">
+      <h3>☁️ Google Sheets 양방향 동기화 (Apps Script 웹 앱 URL)</h3>
+      <p>Daily Why News에서 쓰시는 <strong>Lucas_Minjae_Quiz_Log</strong> Apps Script URL(<code>https://script.google.com/macros/s/.../exec</code>)을 그대로 넣으셔도 됩니다. 이 앱은 <code>Book 01</code> 형식으로 기록하므로 뉴스레터(<code>Vol. 01</code>)와 섞이지 않고 자동 분리 동기화됩니다.</p>
+      <input id="webhook-url-input" class="search-input" style="width:100%; margin-bottom:10px;" type="url" value="${esc(webhookUrl)}" placeholder="https://script.google.com/macros/s/.../exec" />
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="cta-btn touch-btn" style="font-size:13.5px; padding:9px 14px;" onclick="saveAndSyncWebhook()">URL 저장 &amp; 동기화</button>
+        <button type="button" class="cta-btn touch-btn" style="font-size:13.5px; padding:9px 14px; background:#4F46E5;" onclick="manualPullSheet()">시트 기록 불러오기</button>
+        <button type="button" class="cta-secondary touch-btn" style="font-size:13.5px; padding:9px 14px;" onclick="sendTestWebhookRow()">테스트 행 전송</button>
+        <button type="button" class="cta-secondary touch-btn" style="font-size:13.5px; padding:9px 14px; background:#0F172A; color:#fff; border-color:#0F172A;" onclick="changeParentPin()">PIN 변경 (${esc(curPin)})</button>
+      </div>
+      <p style="font-size:12.5px; color:#64748B; margin:10px 0 0 0;">
+        대기 중 큐: <strong>${queue.length}</strong>건 · 마지막 시트 동기화: <strong>${esc(lastSync)}</strong> · 상태: <strong style="color:${connected ? "#047857" : "#D97706"}">${connected ? "연결됨" : "미설정 (app-config.js 또는 위 칸에 입력)"}</strong>
+      </p>
+    </div>
+
+    <div class="p-card">
+      <h3>📊 CSV &amp; 전체 백업</h3>
+      <p>리딩로그 엑셀 파일, 문항별 상세 로그 CSV, 또는 전체 데이터(추가 책 + 진도) JSON 백업을 내려받을 수 있습니다.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="cta-btn touch-btn" style="font-size:13.5px; padding:9px 14px; background:#059669;" onclick="exportReadingLogCSV()">⬇️ Reading_Log.csv</button>
+        <button type="button" class="cta-secondary touch-btn" style="font-size:13.5px; padding:9px 14px;" onclick="exportQuizLogCSV()">⬇️ Quiz_Log_Backup.csv</button>
+        <button type="button" class="cta-secondary touch-btn" style="font-size:13.5px; padding:9px 14px;" onclick="exportFullBackup()">💾 전체 백업(.json)</button>
+        <label class="cta-secondary touch-btn" style="font-size:13.5px; padding:9px 14px; cursor:pointer;">
+          ⬆️ 백업 복원
+          <input type="file" accept=".json,application/json" style="display:none" onchange="importFullBackup(this)" />
+        </label>
+      </div>
+    </div>
+
+    <div class="p-card">
+      <h3>책별 진행 현황 (${all.length}권)</h3>
+      <div style="background:#fff; border:1px solid #E2E8F0; border-radius:12px; overflow:hidden;">
+        ${all.map(b => {
+          const st = getBookStats(b);
+          return `<div style="display:flex; justify-content:space-between; padding:9px 12px; border-bottom:1px solid #F1F5F9; font-size:13.5px;">
+            <strong>${bookVolLabel(b)} · ${esc(b.title)}</strong>
+            <span style="font-weight:800; color:${st.solved >= st.qTotal ? "#047857" : "#475569"};">★ ${st.solved} / ${st.qTotal}${st.retellDone ? " + Retell" : ""}</span>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+
+    <div class="p-card" style="border-color:#FDE68A; background:#FFFBEB;">
+      <h3 style="color:#92400E;">진도 초기화</h3>
+      <p style="color:#78350F;">이 기기의 학습 진도와 대기 큐만 초기화합니다. (추가한 책과 웹훅 URL·PIN은 유지됩니다.)</p>
+      <button type="button" class="cta-secondary touch-btn" style="background:#FEF3C7; border-color:#F59E0B; color:#92400E;" onclick="showModal('reset-confirm-modal')">진도 초기화</button>
+    </div>
+  `;
+}
+
+async function saveAndSyncWebhook() {
+  webhookUrl = (document.getElementById("webhook-url-input").value || "").trim();
+  localStorage.setItem(STORAGE_KEYS.WEBHOOK, webhookUrl);
+  localStorage.removeItem(STORAGE_KEYS.RESET_TS);
+  await flushQueue();
+  await pullQuizLogsFromSheet(webhookUrl, false, false);
+  showToast(isWebhookConfigured(webhookUrl) ? "웹훅 URL이 저장되고 동기화되었습니다!" : "웹훅 URL이 저장되었습니다.");
+  switchParentTab("sync");
+}
+
+async function manualPullSheet() {
+  webhookUrl = (document.getElementById("webhook-url-input").value || "").trim();
+  localStorage.setItem(STORAGE_KEYS.WEBHOOK, webhookUrl);
+  localStorage.removeItem(STORAGE_KEYS.RESET_TS);
+  if (!isWebhookConfigured(webhookUrl)) {
+    showToast("먼저 실제 /exec URL을 입력해 주세요.");
+    return;
+  }
+  await pullQuizLogsFromSheet(webhookUrl, true, false);
+  switchParentTab("sync");
+}
+
+function sendTestWebhookRow() {
+  webhookUrl = (document.getElementById("webhook-url-input").value || "").trim();
+  localStorage.setItem(STORAGE_KEYS.WEBHOOK, webhookUrl);
+  if (!isWebhookConfigured(webhookUrl)) {
+    showToast("먼저 실제 /exec URL을 입력해 주세요.");
+    return;
+  }
+  enqueueLog({
+    timestamp: new Date().toISOString(),
+    vol: "Book 01",
+    question: "TEST",
+    word: "test",
+    type: "Direct",
+    firstTryCorrect: true,
+    retries: 0,
+    chosenAnswer: "A",
+    correctAnswer: "A",
+    durationSec: 1
+  });
+  showToast("테스트 행을 시트로 전송했습니다!");
+  switchParentTab("sync");
+}
+
+function changeParentPin() {
+  const curPin = localStorage.getItem(STORAGE_KEYS.PARENT_PIN) || DEFAULT_PARENT_PIN;
+  const nextPin = window.prompt("새 4자리 PIN을 입력하세요.", curPin);
+  if (!nextPin) return;
+  const clean = nextPin.trim();
+  if (!/^\d{4}$/.test(clean)) {
+    showToast("숫자 4자리만 입력하세요.");
+    return;
+  }
+  localStorage.setItem(STORAGE_KEYS.PARENT_PIN, clean);
+  showToast("PIN이 변경되었습니다!");
+  switchParentTab("sync");
+}
+
+function confirmResetProgress() {
+  progress = { wordCheck: {}, answers: {}, retell: {}, completedAt: {} };
+  queue = [];
+  saveProgress();
+  saveQueue();
+  localStorage.removeItem(STORAGE_KEYS.SYNC);
+  localStorage.setItem(STORAGE_KEYS.RESET_TS, new Date().toISOString());
+  hideModal("reset-confirm-modal");
+  hideModal("parent-modal");
+  render();
+  showToast("학습 진도가 초기화되었습니다.");
+}
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportReadingLogCSV() {
+  const all = getAllBooks().sort((a, b) => (a.num || 0) - (b.num || 0));
+  const lines = [["#", "Book Title", "Author", "ATOS", "Quiz #", "Completed Date", "Stars", "First-Try %", "Quick Retell"].join(",")];
+  all.forEach(b => {
+    const st = getBookStats(b);
+    const pct = st.solved ? Math.round((st.firstTry / st.solved) * 100) + "%" : "";
+    const row = [
+      b.num,
+      `"${String(b.title || "").replace(/"/g, '""')}"`,
+      `"${String(b.author || "").replace(/"/g, '""')}"`,
+      b.atos,
+      b.quizNum || "",
+      progress.completedAt[b.id] || "",
+      `${st.solved}/${st.qTotal}`,
+      pct,
+      st.retellDone ? "Yes" : "No"
+    ];
+    lines.push(row.join(","));
+  });
+  downloadFile("Reading_Log.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
+  showToast("Reading_Log.csv 다운로드 완료!");
+}
+
+function exportQuizLogCSV() {
+  const all = getAllBooks().sort((a, b) => (a.num || 0) - (b.num || 0));
+  const rows = [["Book", "Title", "Question", "Word", "Type", "Solved", "FirstTryCorrect", "Attempts"]];
+  all.forEach(b => {
+    const ans = progress.answers[b.id] || {};
+    b.questions.forEach(q => {
+      const r = ans[q.q];
+      if (r && r.solved) {
+        rows.push([bookVolLabel(b), b.title, "Q" + q.q, q.word, q.type, "TRUE", r.firstTryCorrect ? "TRUE" : "FALSE", r.attempts || 1]);
+      }
+    });
+  });
+  const csv = rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\n");
+  downloadFile("Storybook_Quiz_Log_Backup.csv", "\uFEFF" + csv, "text/csv;charset=utf-8");
+  showToast("Storybook_Quiz_Log_Backup.csv 다운로드 완료!");
+}
+
+function exportFullBackup() {
+  const payload = {
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    progress,
+    customBooks,
+    webhookUrl
+  };
+  downloadFile("Storybook_Reader_Backup.json", JSON.stringify(payload, null, 2), "application/json");
+  showToast("전체 백업 파일이 저장되었습니다!");
+}
+
+function importFullBackup(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (data.progress) { progress = data.progress; saveProgress(); }
+      if (Array.isArray(data.customBooks)) { customBooks = data.customBooks; saveCustomBooks(); }
+      if (data.webhookUrl) { webhookUrl = data.webhookUrl; localStorage.setItem(STORAGE_KEYS.WEBHOOK, webhookUrl); }
+      showToast("백업 복원이 완료되었습니다!");
+      switchParentTab("sync");
+      render();
+    } catch (e) {
+      showToast("올바른 백업 JSON 파일이 아닙니다.");
+    }
+  };
+  reader.readAsText(file);
+  input.value = "";
+}
+
+// ========================
+// 12. BOOT (Daily Why News startup sequence)
+// ========================
+window.addEventListener("load", async () => {
+  hideModal("parent-modal");
+  hideModal("reset-confirm-modal");
+  initVoices();
+  webhookUrl = resolveInitialWebhookUrl();
+  render();
+  tryLoadExternalJsonBooks();
+  if (isWebhookConfigured(webhookUrl)) {
+    await flushQueue();
+    const pulled = await pullQuizLogsFromSheet(webhookUrl, false, true);
+    if (pulled) {
+      localStorage.removeItem(STORAGE_KEYS.RESET_TS);
+      render();
+    }
+  }
+});
+</script>
+</body>
+</html>
